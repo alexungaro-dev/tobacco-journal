@@ -501,7 +501,7 @@ button:disabled {
   }
 }
 
-.auth-shell {
+.auth-shell:not([hidden]) {
   display: grid;
   justify-items: center;
   padding-top: clamp(28px, 9vh, 96px);
@@ -1162,4 +1162,46 @@ body:has(.profile-dialog[open]) {
   .dashboard-panel {
     padding: 10px;
   }
+}
+
+.age-declaration {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-block: 0.85rem;
+}
+
+.age-declaration input {
+  flex: none;
+  margin-top: 0.25em;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+footer.legal-links {
+  padding-block: 1rem;
+}
+
+.legal-links a,
+.legal-page a {
+  color: #e7c996;
+}
+
+.legal-page {
+  max-width: 760px;
+}
+
+.legal-page h2 {
+  font-size: 1.15rem;
+}
+
+.profile-trigger span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 700;
 }

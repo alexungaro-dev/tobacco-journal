@@ -6,11 +6,17 @@ export type AccountPanel = "account" | "preferences";
 export function AccountMenu({
   trigger,
   preferencesReady,
+  initials,
+  onPrivacy,
+  onDisclaimer,
   onPanel,
   onLogout,
 }: {
   trigger: RefObject<HTMLButtonElement | null>;
   preferencesReady: boolean;
+  initials: string;
+  onPrivacy: () => void;
+  onDisclaimer: () => void;
   onPanel: (panel: AccountPanel) => void;
   onLogout: () => void;
 }) {
@@ -72,10 +78,10 @@ export function AccountMenu({
         aria-controls={id}
         onClick={() => setOpen(!open)}
       >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        {initials ? <span aria-hidden="true">{initials}</span> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
           <circle cx="12" cy="8" r="3.25" />
           <path d="M5 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h5a4.5 4.5 0 0 1 4.5 4.5V20" />
-        </svg>
+        </svg>}
       </button>
       <div id={id} className="profile-popover" ref={menu} hidden={!open}>
         <button type="button" onClick={() => { setOpen(false); onPanel("account"); }}>
@@ -83,6 +89,12 @@ export function AccountMenu({
         </button>
         <button type="button" disabled={!preferencesReady} onClick={() => { setOpen(false); onPanel("preferences"); }}>
           {t("auth.preferences")}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); onPrivacy(); }}>
+          {t("legal.privacy")}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); onDisclaimer(); }}>
+          {t("legal.disclaimer")}
         </button>
         <button type="button" onClick={() => { setOpen(false); onLogout(); }}>
           {t("auth.logout")}

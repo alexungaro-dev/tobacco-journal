@@ -1,6 +1,7 @@
 -- LOCAL disposable PostgreSQL ONLY: minimal Supabase contracts, not production DDL.
 create role anon nologin;
 create role authenticated nologin;
+create role supabase_auth_admin nologin;
 create schema auth;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as

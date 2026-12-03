@@ -4,6 +4,8 @@ import { configuration, supabase, callbackUrl } from "../auth/client";
 import { authErrorKey } from "../auth/config";
 import { useAuthContext } from "../auth/AuthContext";
 
+import { AGE_STATEMENT_VERSION, normalizeName } from "../auth/profile";
+
 type Mode = "login" | "signup" | "forgot";
 export function Account({
   signingOut,
@@ -15,6 +17,9 @@ export function Account({
   const { t } = useTranslation();
   const auth = useAuthContext();
   const [mode, setMode] = useState<Mode>("login");
+  const [givenName, setGivenName] = useState("");
+  const [familyName, setFamilyName] = useState("");
+  const [declaredAge, setDeclaredAge] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -34,6 +39,7 @@ export function Account({
   }, [reset, hasForm, mode]);
   function switchMode(next: Mode) {
     setMode(next);
+    setDeclaredAge(false);
     setPassword("");
     setConfirmation("");
     setError("");
@@ -66,6 +72,19 @@ export function Account({
       setError("auth.errors.mismatch");
       return;
     }
+    let names = {};
+    if (!reset && mode === "signup") {
+      if (!declaredAge) {
+        setError("profile.ageRequired");
+        return;
+      }
+      try {
+        names = { given_name: normalizeName(givenName), family_name: normalizeName(familyName) };
+      } catch {
+        setError("profile.invalidName");
+        return;
+      }
+    }
     await run(async () => {
       if (reset) {
         const { error } = await client.auth.updateUser({ password });
@@ -83,10 +102,19 @@ export function Account({
         const { error } = await client.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: callbackUrl() },
+          options: {
+            emailRedirectTo: callbackUrl(),
+            data: {
+              ...names,
+              age_declaration: { affirmed: true, version: AGE_STATEMENT_VERSION },
+            },
+          },
         });
         if (error) throw error;
         auth.setMessage("auth.checkEmail");
+        setGivenName("");
+        setFamilyName("");
+        setDeclaredAge(false);
         setMode("login");
       } else {
         const { error } = await client.auth.resetPasswordForEmail(
@@ -156,6 +184,20 @@ export function Account({
                 aria-label={t("auth.form")}
               >
                 <fieldset disabled={busy}>
+                  {!reset && mode === "signup" && (
+                    <>
+                      <div className="field">
+                        <label htmlFor="signup-given">{t("profile.givenOptional")}</label>
+                        <input id="signup-given" autoComplete="given-name" value={givenName}
+                          onChange={(event) => setGivenName(event.target.value)} />
+                      </div>
+                      <div className="field">
+                        <label htmlFor="signup-family">{t("profile.familyOptional")}</label>
+                        <input id="signup-family" autoComplete="family-name" value={familyName}
+                          onChange={(event) => setFamilyName(event.target.value)} />
+                      </div>
+                    </>
+                  )}
                   {!reset && (
                     <div className="field">
                       <label htmlFor="auth-email">{t("auth.email")}</label>
@@ -218,6 +260,19 @@ export function Account({
                           onChange={(e) => setConfirmation(e.target.value)}
                         />
                       </div>
+                    </>
+                  )}
+                  {!reset && mode === "signup" && (
+                    <>
+                      <label className="age-declaration">
+                        <input type="checkbox" required checked={declaredAge}
+                          onChange={(event) => setDeclaredAge(event.target.checked)} />
+                        {t("profile.ageStatement")}
+                      </label>
+                      <p className="legal-links">
+                        <a href="#privacy" target="_blank" rel="noopener">{t("legal.privacy")}</a>
+                        <a href="#disclaimer" target="_blank" rel="noopener">{t("legal.disclaimer")}</a>
+                      </p>
                     </>
                   )}
                   <button className="btn" type="submit">
