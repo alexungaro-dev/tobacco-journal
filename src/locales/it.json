@@ -573,5 +573,78 @@
         "text": "L’applicazione non è destinata ai minori di 18 anni. Devi rispettare la normativa applicabile nel tuo Paese. La dichiarazione resa alla registrazione è un’autodichiarazione."
       }
     ]
+  },
+  "help": {
+    "title": "Guida all’utilizzo",
+    "search": "Cerca nella guida",
+    "results_zero": "Nessun argomento trovato.",
+    "results_one": "{{count}} argomento",
+    "results_other": "{{count}} argomenti",
+    "openSection": "Apri {{section}}",
+    "topics": {
+      "dashboard": {
+        "title": "Dashboard",
+        "paragraphs": [
+          "Dopo l’accesso, la Dashboard riepiloga le schede dei cataloghi e le fumate registrate. Seleziona un conteggio per aprire il catalogo, una fumata recente per leggerne i dettagli o l’ultimo prodotto inserito per aprire la relativa scheda.",
+          "Usa Nuova fumata per aprire l’editor del Diario. Il grafico delle frequenze usa la data delle fumate e il fuso orario del browser. Puoi cambiare periodo per consultare i conteggi recenti o lo storico."
+        ]
+      },
+      "pipes": {
+        "title": "Pipe",
+        "paragraphs": [
+          "Crea una scheda con marca, modello e dettagli come forma, materiale, filtro e stato. Usa la ricerca o il filtro per stato per ritrovarla. Apri la scheda per modificarla e, se vuoi, aggiungi una foto privata JPEG, PNG o WebP fino a 3 MiB.",
+          "Se hai ancora pipe nel vecchio archivio di questo browser, scegli Prepara importazione dal browser. Controlla l’anteprima e l’account prima di confermare. L’archivio locale resta disponibile."
+        ]
+      },
+      "tobaccos": {
+        "title": "Tabacchi",
+        "paragraphs": [
+          "Registra una miscela con marca e nome. Puoi aggiungere componenti, stato della confezione, gradimento e foto. Cerca le schede, filtra per miscela o stato e ordina per nome, inserimento o grammi residui.",
+          "I grammi residui esatti e il livello visivo sono campi indipendenti. Imposta il livello quando hai una stima a colpo d’occhio e inserisci i grammi se li conosci. Puoi modificare ciascun valore senza cambiare l’altro o lo stato della confezione."
+        ]
+      },
+      "cigars": {
+        "title": "Sigari",
+        "paragraphs": [
+          "Aggiungi marca e nome e, se disponibili, vitola, provenienza, quantità, umidità, valutazione e foto. Filtra per formato o paese d’origine. Puoi ordinare le schede per nome, inserimento, quantità residua o valutazione.",
+          "Per correggere l’inventario, modifica la quantità residua nella scheda. Lascia il campo vuoto se la quantità è sconosciuta. Indica zero per registrare una scorta esaurita."
+        ]
+      },
+      "diary": {
+        "title": "Diario",
+        "paragraphs": [
+          "Scegli una fumata di pipa o sigaro e controlla la data proposta. Per la pipa seleziona separatamente la provenienza della pipa e del tabacco. Puoi registrare anche prodotti offerti o fuori catalogo e aggiungere note, aromi, voto e una foto.",
+          "Cerca per testo o filtra per periodo, tipo, prodotto o valutazione. Una nuova fumata può aggiornare le scorte di un prodotto della tua collezione. Controlla l’opzione e il riepilogo prima di salvare. Modifica, cancellazione e importazione di fumate lasciano le scorte come sono."
+        ]
+      },
+      "stock": {
+        "title": "Scorte",
+        "paragraphs": [
+          "Dal menu Account apri Preferenze per attivare o disattivare gli avvisi di scorta e scegliere la soglia dei sigari da 1 a 10. A zero il sigaro risulta esaurito. Una quantità positiva fino alla soglia risulta bassa. Una quantità sconosciuta non genera un avviso.",
+          "Per i tabacchi gli avvisi usano il livello visivo Quasi finito o Finito. I grammi esatti rimangono indipendenti. Quando registri un sigaro della collezione con scorta positiva, il Diario propone di sottrarre un pezzo. Per il tabacco puoi scegliere se aggiornare livello o grammi. In caso di conflitto, ricarica e ricontrolla la scorta prima di riprovare."
+        ]
+      },
+      "backup": {
+        "title": "Backup e importazione",
+        "paragraphs": [
+          "Scarica un file con Esporta dati JSON in ciascun catalogo e nel Diario. Ogni file riguarda la raccolta da cui lo esporti e può contenere dati personali e fotografie. Questi file aiutano a trasferire o recuperare le schede. Un backup completo del database Supabase è un’operazione separata e comprende dati di servizio, come account e preferenze, che i file dell’app non esportano.",
+          "Per recuperare le schede usa Importa dati JSON nella sezione corrispondente. Controlla l’anteprima, salva una copia preventiva e conferma nell’account giusto. L’importazione aggiunge le schede ammesse, segnala esclusioni e duplicati e preserva le schede già presenti. L’importazione nel Diario lascia invariate le scorte."
+        ]
+      },
+      "account": {
+        "title": "Account",
+        "paragraphs": [
+          "Per registrarti servono email, password e dichiarazione di maggiore età. Se ricevi l’email di conferma, apri il collegamento nello stesso browser usato per registrarti. Dalla schermata di login puoi richiedere il recupero della password.",
+          "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente."
+        ]
+      },
+      "privacy": {
+        "title": "Privacy",
+        "paragraphs": [
+          "Le schede cloud e le foto sono associate al tuo account. La sessione resta nel browser per consentirti di rientrare senza ripetere il login. Su un dispositivo condiviso, usa Esci quando hai finito.",
+          "I vecchi dati delle pipe possono rimanere nel browser anche dopo l’uscita. I file JSON scaricati restano nella destinazione scelta e possono contenere foto e note personali. Consulta l’informativa sulla privacy e il disclaimer per i dettagli."
+        ]
+      }
+    }
   }
 }

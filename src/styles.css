@@ -1195,15 +1195,15 @@ footer.legal-links {
 }
 
 .legal-links a,
-.legal-page a {
+.public-page a {
   color: #e7c996;
 }
 
-.legal-page {
+.public-page {
   max-width: 760px;
 }
 
-.legal-page h2 {
+.public-page h2 {
   font-size: 1.15rem;
 }
 
@@ -1212,4 +1212,34 @@ footer.legal-links {
   overflow: hidden;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.help-search {
+  margin-block: 1.25rem 0.75rem;
+}
+
+.help-topics {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.help-topics details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.75rem 1rem;
+  background: #24271f;
+  border: 1px solid #555549;
+  border-radius: 6px;
+}
+
+.help-topics summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #e7c996;
+}
+
+.help-topics summary:focus-visible {
+  outline: 2px solid #c2a473;
+  outline-offset: 3px;
 }

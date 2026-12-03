@@ -326,6 +326,7 @@ export function Account({
           )}
         </>
       )}
+      <p className="legal-links"><a href="#help">{t("help.title")}</a></p>
     </section>
   );
 }

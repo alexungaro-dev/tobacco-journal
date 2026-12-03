@@ -7,6 +7,7 @@ export function AccountMenu({
   trigger,
   preferencesReady,
   initials,
+  onHelp,
   onPrivacy,
   onDisclaimer,
   onPanel,
@@ -15,6 +16,7 @@ export function AccountMenu({
   trigger: RefObject<HTMLButtonElement | null>;
   preferencesReady: boolean;
   initials: string;
+  onHelp: () => void;
   onPrivacy: () => void;
   onDisclaimer: () => void;
   onPanel: (panel: AccountPanel) => void;
@@ -89,6 +91,9 @@ export function AccountMenu({
         </button>
         <button type="button" disabled={!preferencesReady} onClick={() => { setOpen(false); onPanel("preferences"); }}>
           {t("auth.preferences")}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); onHelp(); }}>
+          {t("help.title")}
         </button>
         <button type="button" onClick={() => { setOpen(false); onPrivacy(); }}>
           {t("legal.privacy")}

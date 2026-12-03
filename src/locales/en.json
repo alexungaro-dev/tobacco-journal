@@ -573,5 +573,78 @@
         "text": "The application is not intended for anyone under 18. You must follow the law applicable in your country. The statement made at registration is a self-declaration."
       }
     ]
+  },
+  "help": {
+    "title": "Help",
+    "search": "Search the guide",
+    "results_zero": "No topics found.",
+    "results_one": "{{count}} topic",
+    "results_other": "{{count}} topics",
+    "openSection": "Open {{section}}",
+    "topics": {
+      "dashboard": {
+        "title": "Dashboard",
+        "paragraphs": [
+          "After signing in, use the Dashboard to see how many catalogue entries and smoking sessions you have. Select a count to open its catalogue, a recent session to read its details, or the latest addition to open its entry.",
+          "Select New session to open the Journal editor. The frequency chart uses session dates and your browser’s time zone. Switch periods to see recent counts or your full history."
+        ]
+      },
+      "pipes": {
+        "title": "Pipes",
+        "paragraphs": [
+          "Create an entry with its brand, model and details such as shape, material, filter and status. Find it again with search or the status filter. Open an entry to edit it or add a private JPEG, PNG or WebP photo up to 3 MiB.",
+          "If this browser still holds your old pipe collection, choose Prepare import from browser. Review the preview and check the destination account before confirming. The local archive stays available."
+        ]
+      },
+      "tobaccos": {
+        "title": "Tobacco",
+        "paragraphs": [
+          "Record a blend with its brand and name. You can add components, package status, a rating and a photo. Search entries, filter by blend or status, and sort by name, date added or remaining grams.",
+          "Exact grams remaining and the visual fill level are separate fields. Set the level for an estimate and enter grams if you know them. You can edit either field independently of the other field and the package status."
+        ]
+      },
+      "cigars": {
+        "title": "Cigars",
+        "paragraphs": [
+          "Add a brand and name plus details such as vitola, origin, quantity, humidity, rating and a photo. Filter by format or country of origin. Sort by name, date added, remaining quantity or rating.",
+          "To correct your inventory, edit the remaining quantity on the entry. Leave the field blank if the quantity is unknown. Enter zero to record that you are out of stock."
+        ]
+      },
+      "diary": {
+        "title": "Journal",
+        "paragraphs": [
+          "Choose a pipe or cigar session and check the suggested date. For a pipe session, choose the source of the pipe and tobacco separately. You can log offered or uncatalogued products and add notes, aromas, a rating and a photo.",
+          "Search by text or filter by period, type, product or rating. A new session can update stock for an item in your collection. Check the option and summary before saving. Editing, deleting or importing sessions leaves stock unchanged."
+        ]
+      },
+      "stock": {
+        "title": "Stock",
+        "paragraphs": [
+          "Open Preferences in the Account menu to turn stock alerts on or off and choose a cigar threshold from 1 to 10. A count of zero is out of stock. A positive count at or below your threshold is low stock. An unknown count has no alert.",
+          "Tobacco alerts use the visual Almost empty or Empty level. Exact grams are independent. If you log a cigar from your collection with stock available, the Journal suggests subtracting one. For tobacco, you can choose to update the level or grams. If there is a conflict, reload and check your stock before retrying."
+        ]
+      },
+      "backup": {
+        "title": "Backup and import",
+        "paragraphs": [
+          "Use Export JSON data in each catalogue and in the Journal. Each file covers the collection you exported and may contain personal data and photos. These files help you transfer or recover entries. A full Supabase database backup is a separate operation and includes service data, such as accounts and preferences, that the app’s JSON files do not export.",
+          "To recover entries, use Import JSON data in the matching section. Review the preview, save a copy before importing and confirm the destination account. Import adds eligible entries, reports exclusions and duplicates, and preserves existing entries. Journal imports leave stock unchanged."
+        ]
+      },
+      "account": {
+        "title": "Account",
+        "paragraphs": [
+          "To register, enter an email and password and complete the age declaration. If you receive a confirmation email, open its link in the same browser you used to register. You can request a password reset from the sign-in screen.",
+          "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session."
+        ]
+      },
+      "privacy": {
+        "title": "Privacy",
+        "paragraphs": [
+          "Cloud entries and photos are tied to your account. Your browser keeps the session so you can return without signing in again. On a shared device, sign out when you finish.",
+          "An old pipe archive can remain in the browser after signing out. Downloaded JSON files remain where you saved them and may include personal notes or photos. Read the privacy policy and tobacco disclaimer for details."
+        ]
+      }
+    }
   }
 }

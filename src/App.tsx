@@ -1,3 +1,4 @@
+import { HelpPage } from "./components/HelpPage";
 import {
   lazy,
   Suspense,
@@ -62,6 +63,8 @@ export default function App() {
   const auth = useAuthContext();
   const [hash, setHash] = useState(() => location.hash);
   const legal = hash === "#privacy" ? "privacy" : hash === "#disclaimer" ? "disclaimer" : undefined;
+  const help = hash === "#help";
+  const publicPage = !!legal || help;
   const module = currentModule(hash);
   const targetId = recordId(hash, `#${module}/item/`);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -127,8 +130,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = i18n.language;
-    document.title = `${APP_NAME} — ${t(legal ? `legal.${legal}` : signedIn ? `nav.${module}` : "auth.login")}`;
-  }, [i18n.language, legal, module, signedIn, t]);
+    document.title = `${APP_NAME} — ${t(help ? "help.title" : legal ? `legal.${legal}` : signedIn ? `nav.${module}` : "auth.login")}`;
+  }, [i18n.language, help, legal, module, signedIn, t]);
   function navigate(next: Module) {
     location.hash = next;
     setHash(location.hash);
@@ -165,10 +168,11 @@ export default function App() {
                 trigger={menuTrigger}
                 preferencesReady={auth.profileReady}
                 initials={names ? profileInitials(names, i18n.resolvedLanguage || "it") : ""}
+                onHelp={() => { setPanel(undefined); location.hash = "#help"; }}
                 onPrivacy={() => { setPanel(undefined); location.hash = "#privacy"; }}
                 onDisclaimer={() => { setPanel(undefined); location.hash = "#disclaimer"; }}
                 onPanel={(view) => {
-                  if (legal) location.hash = "#dashboard";
+                  if (publicPage) location.hash = "#dashboard";
                   setPanel({ owner: signedIn.user.id, view });
                 }}
                 onLogout={() => void logout()}
@@ -180,8 +184,9 @@ export default function App() {
         </div>
       </header>
       {legal && <LegalPage document={legal} />}
+      {help && <HelpPage signedIn={!!signedIn} />}
       {signedIn ? (
-        <main hidden={!!legal} className="shell" ref={content} tabIndex={-1}>
+        <main hidden={publicPage} className="shell" ref={content} tabIndex={-1}>
           <nav className="nav" aria-label={t("sections")}>
             {MODULES.map((m) => (
               <button
@@ -275,7 +280,7 @@ export default function App() {
           )}
         </main>
       ) : (
-        <main hidden={!!legal} className="shell auth-shell">
+        <main hidden={publicPage} className="shell auth-shell">
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
               key={auth.recovery ? auth.session?.user.id ?? "recovery" : "guest"}
@@ -292,7 +297,7 @@ export default function App() {
           retry={auth.profileReady ? personalProfile.retry : auth.retryProfile}
           saved={personalProfile.saved} onClose={closePanel} />
       )}
-      {(!signedIn || legal) && <LegalLinks />}
+      {(!signedIn || publicPage) && <LegalLinks />}
     </>
   );
 }
