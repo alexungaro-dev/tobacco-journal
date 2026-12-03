@@ -267,7 +267,7 @@ export function Account({
                       <label className="age-declaration">
                         <input type="checkbox" required checked={declaredAge}
                           onChange={(event) => setDeclaredAge(event.target.checked)} />
-                        {t("profile.ageStatement")}
+                        <span>{t("profile.ageStatement")}</span>
                       </label>
                       <p className="legal-links">
                         <a href="#privacy" target="_blank" rel="noopener">{t("legal.privacy")}</a>

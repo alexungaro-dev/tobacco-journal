@@ -219,6 +219,37 @@ test("translated login errors do not reveal raw server details; form works on mo
   });
 });
 
+for (const { language, signup, statement } of [
+  { language: "it", signup: "Registrati", statement: /^Dichiaro di avere almeno 18 anni/ },
+  { language: "en", signup: "Register", statement: /^I declare that I am at least 18 years old/ },
+]) {
+  for (const width of [320, 375, 390, 1280]) {
+    test(`age declaration fits and remains clickable in ${language} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mock(page);
+      await openAccount(page);
+      await page.locator("select.language").selectOption(language);
+      await page.getByRole("button", { name: signup, exact: true }).click();
+
+      const checkbox = page.getByRole("checkbox", { name: statement });
+      const label = page.locator("label.age-declaration").filter({ has: checkbox });
+      await expect(checkbox).not.toBeChecked();
+      const row = (await label.boundingBox())!;
+      const box = (await checkbox.boundingBox())!;
+      expect(box.width).toBeLessThan(32);
+
+      const text = label.getByText(statement);
+      const paragraph = (await text.boundingBox())!;
+      expect(paragraph.x).toBeGreaterThan(box.x + box.width);
+      expect(paragraph.width).toBeGreaterThan(row.width * 0.75);
+      expect(paragraph.x + paragraph.width).toBeLessThanOrEqual(row.x + row.width + 1);
+      expect(Math.abs(box.y - paragraph.y)).toBeLessThan(10);
+      await text.click();
+      await expect(checkbox).toBeChecked();
+    });
+  }
+}
+
 test("signup requires confirmation and recovery uses fixed same-origin callbacks", async ({
   page,
 }) => {
