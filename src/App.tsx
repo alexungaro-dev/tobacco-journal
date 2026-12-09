@@ -25,12 +25,10 @@ import logoEnSmall from "./assets/brand/logo-en-480.webp";
 import logoEnLarge from "./assets/brand/logo-en-960.webp";
 import logoItSmall from "./assets/brand/logo-it-480.webp";
 import logoItLarge from "./assets/brand/logo-it-960.webp";
-import wordmarkEn from "./assets/brand/wordmark-en.webp";
-import wordmarkIt from "./assets/brand/wordmark-it.webp";
 
 const branding = {
-  en: { small: logoEnSmall, large: logoEnLarge, wordmark: wordmarkEn },
-  it: { small: logoItSmall, large: logoItLarge, wordmark: wordmarkIt },
+  en: { small: logoEnSmall, large: logoEnLarge },
+  it: { small: logoItSmall, large: logoItLarge },
 };
 
 const DashboardView = lazy(() =>
@@ -155,7 +153,10 @@ export default function App() {
         <div className="topinner">
           <div className="top-brand">
             {signedIn ? (
-              <img className="brand-wordmark" src={logo.wordmark} width={396} height={72} alt={t("wordmarkAlt")} />
+              <div className="brand-wordmark">
+                <img src="/favicon.png" width={24} height={24} alt="" />
+                <span>{APP_NAME}</span>
+              </div>
             ) : publicPage && (
               <div className="brand">{APP_NAME}</div>
             )}
@@ -297,17 +298,15 @@ export default function App() {
       ) : (
         <main hidden={publicPage} className="shell auth-shell">
           {!publicPage && !auth.loading && (
-            <div className="auth-logo-frame">
-              <img
-                className="auth-logo"
-                src={logo.small}
-                srcSet={`${logo.small} 480w, ${logo.large} 960w`}
-                sizes="(min-width: 860px) 508px, (min-width: 470px) 396px, calc(100vw - 56px)"
-                width={960}
-                height={640}
-                alt={t("logoAlt")}
-              />
-            </div>
+            <img
+              className="auth-logo"
+              src={logo.small}
+              srcSet={`${logo.small} 480w, ${logo.large} 960w`}
+              sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
+              width={960}
+              height={640}
+              alt={t("logoAlt")}
+            />
           )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account

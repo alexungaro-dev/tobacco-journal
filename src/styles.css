@@ -73,11 +73,17 @@ textarea:focus-visible,
   min-width: 0;
 }
 .brand-wordmark {
-  display: block;
-  width: 175px;
-  max-width: 100%;
-  height: auto;
-  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e8c891;
+  font: normal clamp(17px, 2.4vw, 26px) / 1.15 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-wordmark img {
+  flex: none;
 }
 .nav {
   display: flex;
@@ -504,27 +510,20 @@ button:disabled {
   padding-top: clamp(24px, 5vh, 64px);
 }
 
-.auth-logo-frame {
-  width: min(100%, 420px);
-  padding: clamp(12px, 2vw, 16px);
-  background: #2b2118;
-  border-radius: 8px;
-}
-
 .auth-logo {
   display: block;
-  width: 100%;
+  width: min(100%, 420px);
   height: auto;
   object-fit: contain;
 }
 
 @media (min-width: 860px) {
-  .auth-shell:not([hidden]):has(.auth-logo-frame) {
+  .auth-shell:not([hidden]):has(.auth-logo) {
     grid-template-columns: minmax(0, 540px) minmax(0, 420px);
     justify-content: center;
     align-items: start;
   }
-  .auth-logo-frame {
+  .auth-logo {
     width: 100%;
   }
 }
