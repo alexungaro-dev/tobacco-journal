@@ -1,5 +1,8 @@
 {
   "language": "Language",
+  "brandSubtitle": "Your Personal Tobacco Compendium",
+  "authBrandCategories": "PIPES • CIGARS • TOBACCOS",
+  "authBrandFeatures": "JOURNAL • CATALOG • GUIDE",
   "nav": {
     "dashboard": "Dashboard",
     "pipes": "Pipes",

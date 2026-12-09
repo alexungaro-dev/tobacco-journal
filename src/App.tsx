@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_NAME, APP_SUBTITLE, MODULES, type Module } from "./config";
+import { APP_NAME, MODULES, type Module } from "./config";
 import { LANGUAGE_KEY } from "./i18n";
 import { useAuthContext } from "./auth/AuthContext";
 import { TobaccoCatalogue } from "./components/TobaccoCatalogue";
@@ -21,6 +21,10 @@ import { profileInitials } from "./auth/profile";
 import { StockAlertPreferences } from "./components/StockAlerts";
 import type { Catalogue } from "./data/smokingJournal";
 import { CloudCatalogue } from "./components/CloudCatalogue";
+import logoSmall from "./assets/brand/logo-480.webp";
+import logoMedium from "./assets/brand/logo-720.webp";
+import logoLarge from "./assets/brand/logo-960.webp";
+
 const DashboardView = lazy(() =>
   import("./components/DashboardView").then((m) => ({
     default: m.DashboardView,
@@ -140,9 +144,16 @@ export default function App() {
     <>
       <header className="top">
         <div className="topinner">
-          <div>
-            <div className="brand">{APP_NAME}</div>
-            <div className="tagline" lang="en">{APP_SUBTITLE}</div>
+          <div className="top-brand">
+            {signedIn ? (
+              <div className="brand-wordmark">
+                <img src="/favicon.png" width={24} height={24} alt="" />
+                <span>{APP_NAME}</span>
+              </div>
+            ) : publicPage && (
+              <div className="brand">{APP_NAME}</div>
+            )}
+            {(signedIn || publicPage) && <div className="tagline">{t("brandSubtitle")}</div>}
           </div>
           <div className="toptools">
             <select
@@ -177,9 +188,7 @@ export default function App() {
                 }}
                 onLogout={() => void logout()}
               />
-            ) : (
-              <span className="brand-emblem" aria-hidden="true" />
-            )}
+            ) : null}
           </div>
         </div>
       </header>
@@ -281,6 +290,24 @@ export default function App() {
         </main>
       ) : (
         <main hidden={publicPage} className="shell auth-shell">
+          {!publicPage && !auth.loading && (
+            <div className="auth-brand">
+              <img
+                className="auth-logo"
+                src={logoSmall}
+                srcSet={`${logoSmall} 480w, ${logoMedium} 720w, ${logoLarge} 960w`}
+                sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
+                width={960}
+                height={640}
+                alt={APP_NAME}
+              />
+              <div className="auth-brand-copy">
+                <p className="auth-brand-subtitle">{t("brandSubtitle")}</p>
+                <p>{t("authBrandCategories")}</p>
+                <p>{t("authBrandFeatures")}</p>
+              </div>
+            </div>
+          )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
               key={auth.recovery ? auth.session?.user.id ?? "recovery" : "guest"}

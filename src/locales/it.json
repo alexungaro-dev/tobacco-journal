@@ -1,5 +1,8 @@
 {
   "language": "Lingua",
+  "brandSubtitle": "Il tuo compendio personale del tabacco",
+  "authBrandCategories": "PIPE • SIGARI • TABACCHI",
+  "authBrandFeatures": "DIARIO • CATALOGO • GUIDA",
   "nav": {
     "dashboard": "Dashboard",
     "pipes": "Pipe",

@@ -69,23 +69,21 @@ textarea:focus-visible,
   letter-spacing: 0.04em;
   margin-top: 5px;
 }
-.brand-emblem {
-  flex: none;
-  width: 29px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: #c3a66d;
-  border: 1px solid currentColor;
-  border-left: 4px double currentColor;
-  border-bottom: 4px double currentColor;
-  border-radius: 3px 4px 4px 3px;
+.top-brand {
+  min-width: 0;
 }
-.brand-emblem::before {
-  content: "";
-  width: 10px;
-  height: 6px;
-  border-block: 1px solid currentColor;
+.brand-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e8c891;
+  font: normal clamp(17px, 2.4vw, 26px) / 1.15 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-wordmark img {
+  flex: none;
 }
 .nav {
   display: flex;
@@ -465,6 +463,7 @@ textarea::placeholder {
 }
 .toptools {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 16px;
 }
@@ -502,15 +501,64 @@ button:disabled {
   .toptools {
     gap: 8px;
   }
-  .brand-emblem {
-    display: none;
-  }
 }
 
 .auth-shell:not([hidden]) {
   display: grid;
   justify-items: center;
-  padding-top: clamp(28px, 9vh, 96px);
+  gap: clamp(18px, 3vw, 36px);
+  padding-top: clamp(24px, 5vh, 64px);
+}
+
+.auth-brand {
+  width: min(100%, 420px);
+}
+
+.auth-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.auth-brand-copy {
+  display: grid;
+  gap: 5px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: clamp(10px, 2.8vw, 11px);
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  color: #c3a66d;
+}
+
+.auth-brand-copy p {
+  margin: 0;
+}
+
+.auth-brand-copy .auth-brand-subtitle {
+  font: italic clamp(15px, 4vw, 19px) / 1.3 Georgia, "Times New Roman", serif;
+  letter-spacing: normal;
+  color: #eddcb9;
+}
+
+.auth-brand-subtitle::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  margin: 9px auto 3px;
+  border-top: 1px solid #796643;
+}
+
+@media (min-width: 860px) {
+  .auth-shell:not([hidden]):has(.auth-brand) {
+    grid-template-columns: minmax(0, 540px) minmax(0, 420px);
+    justify-content: center;
+    align-items: start;
+  }
+  .auth-brand {
+    width: 100%;
+  }
 }
 
 .auth-screen {
