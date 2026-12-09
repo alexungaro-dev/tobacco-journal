@@ -153,7 +153,7 @@ export default function App() {
             ) : publicPage && (
               <div className="brand">{APP_NAME}</div>
             )}
-            <div className="tagline">{t("brandSubtitle")}</div>
+            {(signedIn || publicPage) && <div className="tagline">{t("brandSubtitle")}</div>}
           </div>
           <div className="toptools">
             <select
@@ -291,15 +291,22 @@ export default function App() {
       ) : (
         <main hidden={publicPage} className="shell auth-shell">
           {!publicPage && !auth.loading && (
-            <img
-              className="auth-logo"
-              src={logoSmall}
-              srcSet={`${logoSmall} 480w, ${logoMedium} 720w, ${logoLarge} 960w`}
-              sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
-              width={960}
-              height={640}
-              alt={APP_NAME}
-            />
+            <div className="auth-brand">
+              <img
+                className="auth-logo"
+                src={logoSmall}
+                srcSet={`${logoSmall} 480w, ${logoMedium} 720w, ${logoLarge} 960w`}
+                sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
+                width={960}
+                height={640}
+                alt={APP_NAME}
+              />
+              <div className="auth-brand-copy">
+                <p className="auth-brand-subtitle">{t("brandSubtitle")}</p>
+                <p>{t("authBrandCategories")}</p>
+                <p>{t("authBrandFeatures")}</p>
+              </div>
+            </div>
           )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
