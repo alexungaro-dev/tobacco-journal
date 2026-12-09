@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { cloudMock, openAccountMenu, signIn } from "./cloudMock";
 
-const subtitle = "Your Personal Tobacco Compendium";
+const subtitles = {
+  it: "Il tuo compendio personale del tabacco",
+  en: "Your Personal Tobacco Compendium",
+};
 
 test("the book favicon stays the same when the language changes", async ({ page }) => {
   await page.goto("/");
@@ -36,24 +39,22 @@ async function expectBrand(page: Page, locale: "it" | "en", signedIn = false) {
       await wordmark.evaluate((mark) => mark.parentElement!.clientWidth),
     );
   } else {
-    const alt = {
-      it: "Tobacodex. Pipe, sigari, tabacchi. Diario, catalogo, guida.",
-      en: "Tobacodex. Pipes, cigars, tobaccos. Journal, catalog, guide.",
-    };
-    const image = page.getByRole("main").getByRole("img", { name: alt[locale], exact: true });
+    const image = page.getByRole("main").getByRole("img", { name: "Tobacodex", exact: true });
     await expect(image).toBeInViewport({ ratio: 1 });
     await expect.poll(() => image.evaluate((img: HTMLImageElement) =>
       img.complete && img.naturalWidth > 0 ? img.currentSrc : "",
-    )).toMatch(new RegExp(`logo-${locale}-(480|960).*\\.webp`));
+    )).toMatch(/logo-(480|720|960).*\.webp$/);
     await expect(image).toHaveCSS("object-fit", "contain");
     await expect(image).toHaveCSS("border-radius", "0px");
     await expect(image).toHaveCSS("clip-path", "none");
     const box = await image.boundingBox();
     expect(box!.width / box!.height).toBeCloseTo(1.5, 2);
   }
-  const tagline = header.getByText(subtitle, { exact: true });
+  const tagline = page.getByText(subtitles[locale], { exact: true });
+  await expect(tagline).toHaveCount(1);
   await expect(tagline).toBeInViewport({ ratio: 1 });
-  await expect(tagline).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", locale);
+  await expect(page.getByText(subtitles[locale === "it" ? "en" : "it"], { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   );
@@ -68,14 +69,17 @@ for (const width of [320, 390, 768, 1280]) {
     const language = page.getByRole("banner").getByRole("combobox");
     const footer = page.getByRole("contentinfo");
     await expect(page.locator('meta[name="application-name"]')).toHaveAttribute("content", "Tobacodex");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", `Tobacodex — ${subtitle}`);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", `Tobacodex — ${subtitles.en}`);
 
     await expectBrand(page, "it");
     await expect(page).toHaveTitle("Tobacodex — Accedi");
     await expect(footer).toHaveAccessibleName("Informazioni legali di Tobacodex");
 
+    const logo = page.getByRole("main").getByRole("img", { name: "Tobacodex", exact: true });
+    const initialLogo = await logo.evaluate((image: HTMLImageElement) => image.currentSrc);
     await language.selectOption("en");
     await expectBrand(page, "en");
+    expect(await logo.evaluate((image: HTMLImageElement) => image.currentSrc)).toBe(initialLogo);
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(initialDocument);
     await expect(page).toHaveTitle("Tobacodex — Sign in");
     await expect(footer).toHaveAccessibleName("Tobacodex legal information");

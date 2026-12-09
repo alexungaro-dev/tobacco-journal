@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_NAME, APP_SUBTITLE, MODULES, type Module } from "./config";
+import { APP_NAME, MODULES, type Module } from "./config";
 import { LANGUAGE_KEY } from "./i18n";
 import { useAuthContext } from "./auth/AuthContext";
 import { TobaccoCatalogue } from "./components/TobaccoCatalogue";
@@ -21,15 +21,9 @@ import { profileInitials } from "./auth/profile";
 import { StockAlertPreferences } from "./components/StockAlerts";
 import type { Catalogue } from "./data/smokingJournal";
 import { CloudCatalogue } from "./components/CloudCatalogue";
-import logoEnSmall from "./assets/brand/logo-en-480.webp";
-import logoEnLarge from "./assets/brand/logo-en-960.webp";
-import logoItSmall from "./assets/brand/logo-it-480.webp";
-import logoItLarge from "./assets/brand/logo-it-960.webp";
-
-const branding = {
-  en: { small: logoEnSmall, large: logoEnLarge },
-  it: { small: logoItSmall, large: logoItLarge },
-};
+import logoSmall from "./assets/brand/logo-480.webp";
+import logoMedium from "./assets/brand/logo-720.webp";
+import logoLarge from "./assets/brand/logo-960.webp";
 
 const DashboardView = lazy(() =>
   import("./components/DashboardView").then((m) => ({
@@ -86,7 +80,6 @@ export default function App() {
     ? auth.session
     : null;
   const owner = signedIn?.user.id;
-  const logo = branding[i18n.resolvedLanguage === "it" ? "it" : "en"];
   const personalProfile = useProfileNames(auth.profileReady ? owner : undefined);
   const names = personalProfile.current?.names;
   const activePanel = panel?.owner === owner ? panel?.view : undefined;
@@ -160,7 +153,7 @@ export default function App() {
             ) : publicPage && (
               <div className="brand">{APP_NAME}</div>
             )}
-            <div className="tagline" lang="en">{APP_SUBTITLE}</div>
+            <div className="tagline">{t("brandSubtitle")}</div>
           </div>
           <div className="toptools">
             <select
@@ -300,12 +293,12 @@ export default function App() {
           {!publicPage && !auth.loading && (
             <img
               className="auth-logo"
-              src={logo.small}
-              srcSet={`${logo.small} 480w, ${logo.large} 960w`}
+              src={logoSmall}
+              srcSet={`${logoSmall} 480w, ${logoMedium} 720w, ${logoLarge} 960w`}
               sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
               width={960}
               height={640}
-              alt={t("logoAlt")}
+              alt={APP_NAME}
             />
           )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
