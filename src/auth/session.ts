@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { signupNames } from "./profile";
 const RECOVERY_KEY = "tj-auth-recovery-user";
 export function recoveryUser(): string | null {
   try {
@@ -72,11 +73,12 @@ export async function ensureProfile(
   client: SupabaseClient,
   id: string,
   locale: string,
+  metadata?: Record<string, unknown>,
 ) {
   const { error } = await client
     .from("profiles")
     .upsert(
-      { id, preferred_locale: locale.startsWith("it") ? "it" : "en" },
+      { id, preferred_locale: locale.startsWith("it") ? "it" : "en", ...signupNames(metadata) },
       { onConflict: "id", ignoreDuplicates: true },
     );
   if (error) throw error;

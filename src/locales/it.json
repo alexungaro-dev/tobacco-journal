@@ -1,5 +1,4 @@
 {
-  "tagline": "Una collezione personale e un diario di degustazione",
   "language": "Lingua",
   "nav": {
     "dashboard": "Dashboard",
@@ -513,6 +512,160 @@
       "days": "Ultimi 30 giorni",
       "year": "Ultimi 12 mesi",
       "all": "Tutto lo storico"
+    }
+  },
+  "profile": {
+    "given": "Nome",
+    "family": "Cognome",
+    "givenOptional": "Nome (facoltativo)",
+    "familyOptional": "Cognome (facoltativo)",
+    "ageStatement": "Dichiaro di avere almeno 18 anni e di soddisfare i requisiti di età previsti dalla normativa applicabile nel mio Paese.",
+    "ageRequired": "Conferma la dichiarazione di maggiore età per registrarti.",
+    "invalidName": "Inserisci al massimo 80 caratteri per campo, senza caratteri di controllo.",
+    "loadError": "Impossibile caricare nome e cognome. Riprova.",
+    "saveError": "Impossibile salvare il profilo. Le modifiche sono ancora nel modulo.",
+    "saved": "Profilo salvato.",
+    "save": "Salva profilo",
+    "conflict": "Il profilo è cambiato da quando hai aperto il modulo. Ricarica i dati prima di riprovare.",
+    "discard": "Scartare le modifiche non salvate?",
+    "reload": "Ricarica profilo"
+  },
+  "legal": {
+    "privacy": "Informativa sulla privacy",
+    "disclaimer": "Disclaimer sul tabacco",
+    "links": "Informazioni legali di {{appName}}",
+    "back": "Torna a {{appName}}",
+    "draft": "Informativa sul funzionamento attuale. Le verifiche da completare prima di invitare utenti sono indicate in fondo.",
+    "contactTitle": "Gestore e contatto",
+    "contactText": "Tobacodex è un progetto personale gratuito e senza pubblicità, sviluppato e gestito da Alessandro Ungaro, persona fisica residente in Irlanda. Il progetto è destinato inizialmente a un piccolo gruppo di amici maggiorenni.",
+    "contactLabel": "Per privacy e assistenza, scrivi a",
+    "privacySections": [
+      {
+        "title": "Registrazione e accesso",
+        "text": "Supabase Auth gestisce l’email, la credenziale derivata dalla password e l’identificativo dell’account. I dati tecnici di autenticazione comprendono lo stato di conferma dell’indirizzo e le informazioni necessarie per le sessioni. L’app usa l’email per la registrazione, la conferma dell’indirizzo e il recupero della password."
+      },
+      {
+        "title": "Profilo, cataloghi e Diario",
+        "text": "Nome e cognome sono facoltativi. Se li fornisci alla registrazione, i valori iniziali sono conservati nei metadati Auth e usati per inizializzare il profilo. Le modifiche in Account aggiornano il profilo. I metadati Auth possono conservare i valori iniziali. Cataloghi e Diario contengono le schede, le note e le fotografie che scegli di aggiungere. Questi dati servono a gestire l’account, mantenere le preferenze e rendere disponibili le funzioni del catalogo e del Diario."
+      },
+      {
+        "title": "Dichiarazione di maggiore età",
+        "text": "Il modulo di registrazione invia a Supabase Auth la conferma che dichiari di avere almeno 18 anni e la versione del testo della dichiarazione. Sono metadati dell’account modificabili dall’utente. Il modulo non richiede data di nascita o documenti e la dichiarazione non verifica l’identità."
+      },
+      {
+        "title": "Fornitori tecnici",
+        "text": "Supabase fornisce autenticazione, database e archiviazione privata delle foto. Netlify ospita l’interfaccia. Le verifiche sui fornitori e sul trattamento dei dati sono elencate in fondo."
+      },
+      {
+        "title": "Sessione e dati nel browser",
+        "text": "Il browser conserva una sessione persistente, compresi i token che mantengono l’accesso, informazioni temporanee per conferma e recupero e la lingua selezionata. Un eventuale archivio storico delle pipe, con note e foto, rimane nel browser anche dopo l’uscita. L’importazione di quel contenuto nell’account richiede una scelta esplicita."
+      },
+      {
+        "title": "Esportazioni JSON",
+        "text": "Puoi esportare separatamente i cataloghi Pipe, Tabacchi e Sigari e il Diario. I file possono includere note e fotografie disponibili. Restano fuori l’identità Auth, le credenziali, le sessioni, il profilo, le preferenze, la dichiarazione d’età e i log. Le esportazioni sono copie dei contenuti dell’app. Il ripristino dell’identità o di un intero progetto Supabase richiede strumenti distinti. I file scaricati restano nella destinazione che hai scelto."
+      },
+      {
+        "title": "Accesso, rettifica ed eliminazione",
+        "text": "Per chiedere accesso, rettifica o eliminazione dei dati, scrivi all’indirizzo di contatto indicato sopra. Al momento manca un comando per eliminare l’account dall’app. La richiesta via email richiede una gestione amministrativa, la cui procedura deve ancora essere collaudata. L’invio della richiesta non avvia una cancellazione automatica."
+      },
+      {
+        "title": "Dati attivi, file, log e backup",
+        "text": "I dati attivi dell’account e dei cataloghi sono nel database. I file nel servizio Storage vanno gestiti separatamente, anche quando si eliminano i relativi metadati dal database. Log tecnici e backup possono avere cicli di conservazione propri, ancora da confermare. Copie nel browser e file già scaricati si gestiscono sul dispositivo che li conserva."
+      }
+    ],
+    "pendingTitle": "Da completare prima degli inviti",
+    "pendingItems": [
+      "Verificare eventuali ulteriori recapiti obbligatori del gestore e definire le basi giuridiche per ciascuna finalità.",
+      "Confermare regioni di hosting e trattamento, destinatari e ruoli dei fornitori, compreso il servizio email, ed eventuali trasferimenti internazionali e relative garanzie.",
+      "Definire i tempi o criteri di conservazione per account, dichiarazioni, foto, email, log e backup.",
+      "Collaudare la gestione delle richieste via email e la procedura di eliminazione amministrativa, compresi sessioni, fotografie e trattamento delle copie di backup."
+    ],
+    "disclaimerSections": [
+      {
+        "title": "Uso di Tobacodex",
+        "text": "Tobacodex è un’app di catalogazione e diario personale. Non vende né distribuisce tabacco e non ne promuove il consumo."
+      },
+      {
+        "title": "Età minima",
+        "text": "Tobacodex è destinato esclusivamente a persone di almeno 18 anni. La dichiarazione resa alla registrazione è un’autodichiarazione e non costituisce una verifica dell’identità."
+      },
+      {
+        "title": "Normativa applicabile",
+        "text": "Chi usa Tobacodex deve rispettare la normativa applicabile nel proprio Paese."
+      }
+    ]
+  },
+  "help": {
+    "title": "Guida all’utilizzo",
+    "search": "Cerca nella guida",
+    "results_zero": "Nessun argomento trovato.",
+    "results_one": "{{count}} argomento",
+    "results_other": "{{count}} argomenti",
+    "openSection": "Apri {{section}}",
+    "topics": {
+      "dashboard": {
+        "title": "Dashboard",
+        "paragraphs": [
+          "Dopo l’accesso a Tobacodex, la Dashboard riepiloga le schede dei cataloghi e le fumate registrate. Seleziona un conteggio per aprire il catalogo, una fumata recente per leggerne i dettagli o l’ultimo prodotto inserito per aprire la relativa scheda.",
+          "Usa Nuova fumata per aprire l’editor del Diario. Il grafico delle frequenze usa la data delle fumate e il fuso orario del browser. Puoi cambiare periodo per consultare i conteggi recenti o lo storico."
+        ]
+      },
+      "pipes": {
+        "title": "Pipe",
+        "paragraphs": [
+          "Crea una scheda con marca, modello e dettagli come forma, materiale, filtro e stato. Usa la ricerca o il filtro per stato per ritrovarla. Apri la scheda per modificarla e, se vuoi, aggiungi una foto privata JPEG, PNG o WebP fino a 3 MiB.",
+          "Se hai ancora pipe nel vecchio archivio di questo browser, scegli Prepara importazione dal browser. Controlla l’anteprima e l’account prima di confermare. L’archivio locale resta disponibile."
+        ]
+      },
+      "tobaccos": {
+        "title": "Tabacchi",
+        "paragraphs": [
+          "Registra una miscela con marca e nome. Puoi aggiungere componenti, stato della confezione, gradimento e foto. Cerca le schede, filtra per miscela o stato e ordina per nome, inserimento o grammi residui.",
+          "I grammi residui esatti e il livello visivo sono campi indipendenti. Imposta il livello quando hai una stima a colpo d’occhio e inserisci i grammi se li conosci. Puoi modificare ciascun valore senza cambiare l’altro o lo stato della confezione."
+        ]
+      },
+      "cigars": {
+        "title": "Sigari",
+        "paragraphs": [
+          "Aggiungi marca e nome e, se disponibili, vitola, provenienza, quantità, umidità, valutazione e foto. Filtra per formato o paese d’origine. Puoi ordinare le schede per nome, inserimento, quantità residua o valutazione.",
+          "Per correggere l’inventario, modifica la quantità residua nella scheda. Lascia il campo vuoto se la quantità è sconosciuta. Indica zero per registrare una scorta esaurita."
+        ]
+      },
+      "diary": {
+        "title": "Diario",
+        "paragraphs": [
+          "Scegli una fumata di pipa o sigaro e controlla la data proposta. Per la pipa seleziona separatamente la provenienza della pipa e del tabacco. Puoi registrare anche prodotti offerti o fuori catalogo e aggiungere note, aromi, voto e una foto.",
+          "Cerca per testo o filtra per periodo, tipo, prodotto o valutazione. Una nuova fumata può aggiornare le scorte di un prodotto della tua collezione. Controlla l’opzione e il riepilogo prima di salvare. Modifica, cancellazione e importazione di fumate lasciano le scorte come sono."
+        ]
+      },
+      "stock": {
+        "title": "Scorte",
+        "paragraphs": [
+          "Dal menu Account apri Preferenze per attivare o disattivare gli avvisi di scorta e scegliere la soglia dei sigari da 1 a 10. A zero il sigaro risulta esaurito. Una quantità positiva fino alla soglia risulta bassa. Una quantità sconosciuta non genera un avviso.",
+          "Per i tabacchi gli avvisi usano il livello visivo Quasi finito o Finito. I grammi esatti rimangono indipendenti. Quando registri un sigaro della collezione con scorta positiva, il Diario propone di sottrarre un pezzo. Per il tabacco puoi scegliere se aggiornare livello o grammi. In caso di conflitto, ricarica e ricontrolla la scorta prima di riprovare."
+        ]
+      },
+      "backup": {
+        "title": "Backup e importazione",
+        "paragraphs": [
+          "Scarica un file con Esporta dati JSON in ciascun catalogo e nel Diario. Ogni file riguarda la raccolta da cui lo esporti e può contenere dati personali e fotografie. Questi file aiutano a trasferire o recuperare le schede. Un backup completo del database Supabase è un’operazione separata e comprende dati di servizio, come account e preferenze, che i file dell’app non esportano.",
+          "Per recuperare le schede usa Importa dati JSON nella sezione corrispondente. Controlla l’anteprima, salva una copia preventiva e conferma nell’account giusto. L’importazione aggiunge le schede ammesse, segnala esclusioni e duplicati e preserva le schede già presenti. L’importazione nel Diario lascia invariate le scorte."
+        ]
+      },
+      "account": {
+        "title": "Account",
+        "paragraphs": [
+          "Per registrarti servono email, password e dichiarazione di maggiore età. Se ricevi l’email di conferma, apri il collegamento nello stesso browser usato per registrarti. Dalla schermata di login puoi richiedere il recupero della password.",
+          "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente."
+        ]
+      },
+      "privacy": {
+        "title": "Privacy",
+        "paragraphs": [
+          "Le schede cloud e le foto sono associate al tuo account. La sessione resta nel browser per consentirti di rientrare senza ripetere il login. Su un dispositivo condiviso, usa Esci quando hai finito.",
+          "I vecchi dati delle pipe possono rimanere nel browser anche dopo l’uscita. I file JSON scaricati restano nella destinazione scelta e possono contenere foto e note personali. Consulta l’informativa sulla privacy e il disclaimer per i dettagli."
+        ]
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
+import { HelpPage } from "./components/HelpPage";
 import {
   lazy,
   Suspense,
@@ -8,12 +9,15 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_NAME, APP_MONOGRAM, MODULES, type Module } from "./config";
+import { APP_NAME, APP_SUBTITLE, MODULES, type Module } from "./config";
 import { LANGUAGE_KEY } from "./i18n";
 import { useAuthContext } from "./auth/AuthContext";
 import { TobaccoCatalogue } from "./components/TobaccoCatalogue";
 import { AccountMenu, type AccountPanel } from "./components/AccountMenu";
-import { AccountDialog } from "./components/AccountDialog";
+import { ProfileDialog } from "./components/ProfileDialog";
+import { LegalLinks, LegalPage } from "./components/LegalPage";
+import { useProfileNames } from "./auth/useProfileNames";
+import { profileInitials } from "./auth/profile";
 import { StockAlertPreferences } from "./components/StockAlerts";
 import type { Catalogue } from "./data/smokingJournal";
 import { CloudCatalogue } from "./components/CloudCatalogue";
@@ -58,6 +62,9 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const auth = useAuthContext();
   const [hash, setHash] = useState(() => location.hash);
+  const legal = hash === "#privacy" ? "privacy" : hash === "#disclaimer" ? "disclaimer" : undefined;
+  const help = hash === "#help";
+  const publicPage = !!legal || help;
   const module = currentModule(hash);
   const targetId = recordId(hash, `#${module}/item/`);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -69,6 +76,8 @@ export default function App() {
     ? auth.session
     : null;
   const owner = signedIn?.user.id;
+  const personalProfile = useProfileNames(auth.profileReady ? owner : undefined);
+  const names = personalProfile.current?.names;
   const activePanel = panel?.owner === owner ? panel?.view : undefined;
 
   useEffect(() => {
@@ -121,8 +130,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     document.documentElement.lang = i18n.language;
-    document.title = `${APP_NAME} — ${t(signedIn ? `nav.${module}` : "auth.login")}`;
-  }, [i18n.language, module, signedIn, t]);
+    document.title = `${APP_NAME} — ${t(help ? "help.title" : legal ? `legal.${legal}` : signedIn ? `nav.${module}` : "auth.login")}`;
+  }, [i18n.language, help, legal, module, signedIn, t]);
   function navigate(next: Module) {
     location.hash = next;
     setHash(location.hash);
@@ -133,7 +142,7 @@ export default function App() {
         <div className="topinner">
           <div>
             <div className="brand">{APP_NAME}</div>
-            <div className="tagline">{t("tagline")}</div>
+            <div className="tagline" lang="en">{APP_SUBTITLE}</div>
           </div>
           <div className="toptools">
             <select
@@ -158,17 +167,26 @@ export default function App() {
                 key={signedIn.user.id}
                 trigger={menuTrigger}
                 preferencesReady={auth.profileReady}
-                onPanel={(view) => setPanel({ owner: signedIn.user.id, view })}
+                initials={names ? profileInitials(names, i18n.resolvedLanguage || "it") : ""}
+                onHelp={() => { setPanel(undefined); location.hash = "#help"; }}
+                onPrivacy={() => { setPanel(undefined); location.hash = "#privacy"; }}
+                onDisclaimer={() => { setPanel(undefined); location.hash = "#disclaimer"; }}
+                onPanel={(view) => {
+                  if (publicPage) location.hash = "#dashboard";
+                  setPanel({ owner: signedIn.user.id, view });
+                }}
                 onLogout={() => void logout()}
               />
             ) : (
-              <div className="monogram">{APP_MONOGRAM}</div>
+              <span className="brand-emblem" aria-hidden="true" />
             )}
           </div>
         </div>
       </header>
+      {legal && <LegalPage document={legal} />}
+      {help && <HelpPage signedIn={!!signedIn} />}
       {signedIn ? (
-        <main className="shell" ref={content} tabIndex={-1}>
+        <main hidden={publicPage} className="shell" ref={content} tabIndex={-1}>
           <nav className="nav" aria-label={t("sections")}>
             {MODULES.map((m) => (
               <button
@@ -188,14 +206,6 @@ export default function App() {
             >
               {t(auth.message)}
             </p>
-          )}
-          {activePanel === "account" && (
-            <AccountDialog title={t("auth.account")} onClose={closePanel}>
-              <p>{t("auth.signedAs", {
-                email: signedIn.user.email || t("auth.account"),
-              })}</p>
-              <p className="accountnote">{t("auth.localNotice")}</p>
-            </AccountDialog>
           )}
           {auth.profileReady ? (
             <StockAlertPreferences
@@ -270,7 +280,7 @@ export default function App() {
           )}
         </main>
       ) : (
-        <main className="shell auth-shell">
+        <main hidden={publicPage} className="shell auth-shell">
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
               key={auth.recovery ? auth.session?.user.id ?? "recovery" : "guest"}
@@ -280,6 +290,14 @@ export default function App() {
           </Suspense>
         </main>
       )}
+      {signedIn && activePanel === "account" && (
+        <ProfileDialog key={signedIn.user.id} owner={signedIn.user.id}
+          email={signedIn.user.email ?? ""} names={names}
+          error={personalProfile.current?.error || auth.profileError}
+          retry={auth.profileReady ? personalProfile.retry : auth.retryProfile}
+          saved={personalProfile.saved} onClose={closePanel} />
+      )}
+      {(!signedIn || publicPage) && <LegalLinks />}
     </>
   );
 }

@@ -1,5 +1,4 @@
 {
-  "tagline": "A personal collection & tasting diary",
   "language": "Language",
   "nav": {
     "dashboard": "Dashboard",
@@ -513,6 +512,160 @@
       "days": "Last 30 days",
       "year": "Last 12 months",
       "all": "All history"
+    }
+  },
+  "profile": {
+    "given": "First name",
+    "family": "Last name",
+    "givenOptional": "First name (optional)",
+    "familyOptional": "Last name (optional)",
+    "ageStatement": "I declare that I am at least 18 years old and meet the age requirements applicable in my country.",
+    "ageRequired": "Confirm the age declaration to sign up.",
+    "invalidName": "Enter up to 80 characters per field, without control characters.",
+    "loadError": "Could not load your name. Try again.",
+    "saveError": "Could not save your profile. Your changes are still in the form.",
+    "saved": "Profile saved.",
+    "save": "Save profile",
+    "conflict": "Your profile changed after you opened the form. Reload your profile before trying again.",
+    "discard": "Discard unsaved changes?",
+    "reload": "Reload profile"
+  },
+  "legal": {
+    "privacy": "Privacy policy",
+    "disclaimer": "Tobacco disclaimer",
+    "links": "{{appName}} legal information",
+    "back": "Back to {{appName}}",
+    "draft": "This policy describes how the app currently works. The checks still needed before inviting users are listed below.",
+    "contactTitle": "Operator and contact",
+    "contactText": "Tobacodex is a free personal project with no advertising, developed and operated by Alessandro Ungaro, an individual residing in Ireland. It is initially intended for a small group of adult friends.",
+    "contactLabel": "For privacy and support, email",
+    "privacySections": [
+      {
+        "title": "Registration and sign-in",
+        "text": "Supabase Auth manages your email address, a credential derived from your password and your account ID. Technical authentication data includes your email confirmation status and information needed to manage sessions. The app uses your email for registration, address confirmation and password recovery."
+      },
+      {
+        "title": "Profile, catalogues and journal",
+        "text": "First and last names are optional. If you provide them at sign-up, the initial values are kept in Auth metadata and used to set up your profile. Editing them in Account updates the profile. Auth metadata may retain the initial values. The catalogues and journal contain the entries, notes and photographs you choose to add. The app uses these data to manage your account, retain your preferences and provide the catalogue and journal features."
+      },
+      {
+        "title": "Age declaration",
+        "text": "The registration form sends Supabase Auth your declaration that you are at least 18 and the version of the declaration text. The user can edit this account metadata. The form does not ask for your date of birth or documents, and the declaration does not verify your identity."
+      },
+      {
+        "title": "Technical providers",
+        "text": "Supabase provides authentication, a database and private photo storage. Netlify hosts the interface. The outstanding checks on providers and data processing are listed below."
+      },
+      {
+        "title": "Sessions and browser data",
+        "text": "Your browser stores a persistent session, including tokens that keep you signed in, temporary information for email confirmation and recovery, and your selected language. Any existing legacy pipe archive, including notes and photos, stays in the browser after sign-out. Importing it into your account requires an explicit action."
+      },
+      {
+        "title": "JSON exports",
+        "text": "You can export the Pipes, Tobacco and Cigars catalogues and the Journal separately. Files may include notes and available photos. The exports exclude your Auth identity, credentials, sessions, profile, preferences, age declaration and logs. They are copies of app content. Restoring an identity or an entire Supabase project requires separate tools. Downloaded files remain where you saved them."
+      },
+      {
+        "title": "Access, correction and deletion",
+        "text": "To request access to, correction of or deletion of your data, write to the contact address above. The app currently has no self-service account deletion. Email requests require administrative handling, and the procedure still needs testing. Sending an email does not trigger automatic deletion."
+      },
+      {
+        "title": "Active data, files, logs and backups",
+        "text": "Active account and catalogue data is held in the database. Files in the Storage service must be handled separately, even when their database metadata is deleted. Technical logs and backups may have separate retention schedules that still need confirmation. Browser copies and downloaded files are managed on the device that holds them."
+      }
+    ],
+    "pendingTitle": "Before inviting users",
+    "pendingItems": [
+      "Check whether any additional operator contact details are required and establish the legal basis for each purpose.",
+      "Confirm hosting and processing regions, recipients and provider roles, including the email service, and any international transfers and safeguards.",
+      "Define retention periods or criteria for accounts, declarations, photos, emails, logs and backups.",
+      "Test how email requests are handled and how administrative deletion works, including sessions, photographs and backup copies."
+    ],
+    "disclaimerSections": [
+      {
+        "title": "Use of Tobacodex",
+        "text": "Tobacodex is a personal catalogue and journal. It does not sell or distribute tobacco or promote its use."
+      },
+      {
+        "title": "Minimum age",
+        "text": "Tobacodex is intended exclusively for people aged 18 or over. The statement made at registration is a self-declaration and does not verify identity."
+      },
+      {
+        "title": "Applicable law",
+        "text": "Anyone using Tobacodex must comply with the laws applicable in their country."
+      }
+    ]
+  },
+  "help": {
+    "title": "Help",
+    "search": "Search the guide",
+    "results_zero": "No topics found.",
+    "results_one": "{{count}} topic",
+    "results_other": "{{count}} topics",
+    "openSection": "Open {{section}}",
+    "topics": {
+      "dashboard": {
+        "title": "Dashboard",
+        "paragraphs": [
+          "After signing in to Tobacodex, use the Dashboard to see how many catalogue entries and smoking sessions you have. Select a count to open its catalogue, a recent session to read its details, or the latest addition to open its entry.",
+          "Select New session to open the Journal editor. The frequency chart uses session dates and your browser’s time zone. Switch periods to see recent counts or your full history."
+        ]
+      },
+      "pipes": {
+        "title": "Pipes",
+        "paragraphs": [
+          "Create an entry with its brand, model and details such as shape, material, filter and status. Find it again with search or the status filter. Open an entry to edit it or add a private JPEG, PNG or WebP photo up to 3 MiB.",
+          "If this browser still holds your old pipe collection, choose Prepare import from browser. Review the preview and check the destination account before confirming. The local archive stays available."
+        ]
+      },
+      "tobaccos": {
+        "title": "Tobacco",
+        "paragraphs": [
+          "Record a blend with its brand and name. You can add components, package status, a rating and a photo. Search entries, filter by blend or status, and sort by name, date added or remaining grams.",
+          "Exact grams remaining and the visual fill level are separate fields. Set the level for an estimate and enter grams if you know them. You can edit either field independently of the other field and the package status."
+        ]
+      },
+      "cigars": {
+        "title": "Cigars",
+        "paragraphs": [
+          "Add a brand and name plus details such as vitola, origin, quantity, humidity, rating and a photo. Filter by format or country of origin. Sort by name, date added, remaining quantity or rating.",
+          "To correct your inventory, edit the remaining quantity on the entry. Leave the field blank if the quantity is unknown. Enter zero to record that you are out of stock."
+        ]
+      },
+      "diary": {
+        "title": "Journal",
+        "paragraphs": [
+          "Choose a pipe or cigar session and check the suggested date. For a pipe session, choose the source of the pipe and tobacco separately. You can log offered or uncatalogued products and add notes, aromas, a rating and a photo.",
+          "Search by text or filter by period, type, product or rating. A new session can update stock for an item in your collection. Check the option and summary before saving. Editing, deleting or importing sessions leaves stock unchanged."
+        ]
+      },
+      "stock": {
+        "title": "Stock",
+        "paragraphs": [
+          "Open Preferences in the Account menu to turn stock alerts on or off and choose a cigar threshold from 1 to 10. A count of zero is out of stock. A positive count at or below your threshold is low stock. An unknown count has no alert.",
+          "Tobacco alerts use the visual Almost empty or Empty level. Exact grams are independent. If you log a cigar from your collection with stock available, the Journal suggests subtracting one. For tobacco, you can choose to update the level or grams. If there is a conflict, reload and check your stock before retrying."
+        ]
+      },
+      "backup": {
+        "title": "Backup and import",
+        "paragraphs": [
+          "Use Export JSON data in each catalogue and in the Journal. Each file covers the collection you exported and may contain personal data and photos. These files help you transfer or recover entries. A full Supabase database backup is a separate operation and includes service data, such as accounts and preferences, that the app’s JSON files do not export.",
+          "To recover entries, use Import JSON data in the matching section. Review the preview, save a copy before importing and confirm the destination account. Import adds eligible entries, reports exclusions and duplicates, and preserves existing entries. Journal imports leave stock unchanged."
+        ]
+      },
+      "account": {
+        "title": "Account",
+        "paragraphs": [
+          "To register, enter an email and password and complete the age declaration. If you receive a confirmation email, open its link in the same browser you used to register. You can request a password reset from the sign-in screen.",
+          "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session."
+        ]
+      },
+      "privacy": {
+        "title": "Privacy",
+        "paragraphs": [
+          "Cloud entries and photos are tied to your account. Your browser keeps the session so you can return without signing in again. On a shared device, sign out when you finish.",
+          "An old pipe archive can remain in the browser after signing out. Downloaded JSON files remain where you saved them and may include personal notes or photos. Read the privacy policy and tobacco disclaimer for details."
+        ]
+      }
     }
   }
 }

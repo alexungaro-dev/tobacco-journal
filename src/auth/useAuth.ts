@@ -85,7 +85,7 @@ export function useAuth(locale: string) {
     setProfileReady(null);
     if (!supabase || !userId || loading || sessionError) return;
     let active = true;
-    void ensureProfile(supabase, userId, localeRef.current)
+    void ensureProfile(supabase, userId, localeRef.current, sessionRef.current?.user.user_metadata)
       .then(() => {
         if (active) setProfileReady(userId);
       })

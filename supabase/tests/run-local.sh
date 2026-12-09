@@ -74,3 +74,14 @@ test "$journal_wins" -eq 1
 journal_result=$(docker exec "$container" psql -X -U postgres -At -v ON_ERROR_STOP=1   -c "select (select count(*) from public.smoking_sessions where cigar_id='race'), (select extra->>'remaining' from public.cigars where id='race'), (select count(*) from public.smoking_session_receipts where id like 'concurrent-%')")
 test "$journal_result" = '1|0|1'
 echo 'PASS: concurrent registrations with the same revision charge once'
+
+docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+insert into auth.users(id) values ('55555555-5555-5555-5555-555555555555');
+insert into public.profiles(id, display_name) values ('55555555-5555-5555-5555-555555555555', 'Legacy');
+SQL
+for sql in supabase/migrations/20261203120000_profile_names.sql \
+  supabase/migrations/20261203120100_signup_age_hook.sql \
+  supabase/tests/profile-privacy.sql; do
+  docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 < "$sql"
+done
+echo 'PASS: profile name constraints, RLS and signup hook contract'

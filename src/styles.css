@@ -63,23 +63,29 @@ textarea:focus-visible,
   color: #eddcb9;
 }
 .tagline {
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.4;
   color: #b9a57e;
-  letter-spacing: 2.3px;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin-top: 5px;
 }
-.monogram {
-  font:
-    17px Georgia,
-    serif;
-  color: #c3a66d;
-  border: 1px solid #796643;
-  border-radius: 50%;
-  height: 43px;
-  width: 43px;
+.brand-emblem {
+  flex: none;
+  width: 29px;
+  height: 34px;
   display: grid;
   place-items: center;
+  color: #c3a66d;
+  border: 1px solid currentColor;
+  border-left: 4px double currentColor;
+  border-bottom: 4px double currentColor;
+  border-radius: 3px 4px 4px 3px;
+}
+.brand-emblem::before {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-block: 1px solid currentColor;
 }
 .nav {
   display: flex;
@@ -496,12 +502,12 @@ button:disabled {
   .toptools {
     gap: 8px;
   }
-  .monogram {
+  .brand-emblem {
     display: none;
   }
 }
 
-.auth-shell {
+.auth-shell:not([hidden]) {
   display: grid;
   justify-items: center;
   padding-top: clamp(28px, 9vh, 96px);
@@ -1162,4 +1168,90 @@ body:has(.profile-dialog[open]) {
   .dashboard-panel {
     padding: 10px;
   }
+}
+
+.age-declaration {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  margin-block: 0.85rem;
+}
+
+.age-declaration > input[type="checkbox"] {
+  flex: none;
+  width: auto;
+  margin: 0.25em 0 0;
+  padding: 0;
+}
+
+.age-declaration > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+footer.legal-links {
+  align-items: baseline;
+  padding-block: 1rem;
+}
+
+.footer-brand {
+  font-family: Georgia, serif;
+  color: #eddcb9;
+}
+
+.legal-links a,
+.public-page a {
+  color: #e7c996;
+}
+
+.public-page {
+  max-width: 760px;
+}
+
+.public-page h2 {
+  font-size: 1.15rem;
+}
+
+.profile-trigger span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.help-search {
+  margin-block: 1.25rem 0.75rem;
+}
+
+.help-topics {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.help-topics details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.75rem 1rem;
+  background: #24271f;
+  border: 1px solid #555549;
+  border-radius: 6px;
+}
+
+.help-topics summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #e7c996;
+}
+
+.help-topics summary:focus-visible {
+  outline: 2px solid #c2a473;
+  outline-offset: 3px;
 }

@@ -42,6 +42,10 @@ async function mock(
     headers: Record<string, string>;
   }[] = [];
   let profileFails = options.profileFails;
+  let pendingMetadata: Record<string, unknown> = {};
+  let namesUnavailable = false;
+  let saveUnavailable = false;
+  let names = { given_name: null as string | null, family_name: null as string | null };
   await page.route(`${origin}/**`, async (route) => {
     const request = route.request(),
       url = new URL(request.url());
@@ -73,13 +77,30 @@ async function mock(
           code: "invalid_credentials",
           msg: "Raw private server message",
         };
-      } else result = session();
+      } else {
+        const authenticated = session();
+        result = url.searchParams.get("grant_type") === "pkce" && Object.keys(pendingMetadata).length
+          ? { ...authenticated, user: { ...user, user_metadata: pendingMetadata } }
+          : authenticated;
+      }
     } else if (url.pathname === "/rest/v1/pipes") result = [];
-    else if (url.pathname === "/auth/v1/signup")
+    else if (url.pathname === "/auth/v1/signup") {
+      pendingMetadata = body.data;
       result = { user: { ...user, email_confirmed_at: null }, session: null };
-    else if (url.pathname === "/auth/v1/user") result = user;
+    } else if (url.pathname === "/auth/v1/user") result = user;
     else if (url.pathname === "/rest/v1/profiles") {
-      if (request.method() === "GET") {
+      if (url.searchParams.get("select") === "given_name,family_name") {
+        if (namesUnavailable || (request.method() === "PATCH" && saveUnavailable)) {
+          status = 503;
+          result = { message: "DB unavailable" };
+        } else if (request.method() === "PATCH") {
+          const same = (["given_name", "family_name"] as const).every((key) =>
+            url.searchParams.get(key) === (names[key] === null ? "is.null" : `eq.${names[key]}`),
+          );
+          if (same) names = body;
+          result = same ? [names] : [];
+        } else result = names;
+      } else if (request.method() === "GET") {
         result = { stock_alerts_enabled: true, cigar_low_stock_threshold: 3 };
       } else if (profileFails) {
         status = 503;
@@ -101,6 +122,9 @@ async function mock(
   });
   return {
     requests,
+    failNameLoad: (fail: boolean) => { namesUnavailable = fail; },
+    failNameSave: (fail: boolean) => { saveUnavailable = fail; },
+    changeNames: (next: typeof names) => { names = next; },
     allowProfile: () => {
       profileFails = false;
     },
@@ -114,7 +138,7 @@ async function expectSignedIn(page: Page) {
   await openAccountMenu(page);
   await page.getByRole("button", { name: "Account", exact: true }).click();
   const details = page.getByRole("dialog", { name: "Account" });
-  await expect(details.getByText(`Accesso come ${email}`)).toBeVisible();
+  await expect(details.getByLabel("Email", { exact: true })).toHaveValue(email);
   await details.getByRole("button", { name: "Chiudi" }).click();
 }
 
@@ -195,6 +219,37 @@ test("translated login errors do not reveal raw server details; form works on mo
   });
 });
 
+for (const { language, signup, statement } of [
+  { language: "it", signup: "Registrati", statement: /^Dichiaro di avere almeno 18 anni/ },
+  { language: "en", signup: "Register", statement: /^I declare that I am at least 18 years old/ },
+]) {
+  for (const width of [320, 375, 390, 1280]) {
+    test(`age declaration fits and remains clickable in ${language} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mock(page);
+      await openAccount(page);
+      await page.locator("select.language").selectOption(language);
+      await page.getByRole("button", { name: signup, exact: true }).click();
+
+      const checkbox = page.getByRole("checkbox", { name: statement });
+      const label = page.locator("label.age-declaration").filter({ has: checkbox });
+      await expect(checkbox).not.toBeChecked();
+      const row = (await label.boundingBox())!;
+      const box = (await checkbox.boundingBox())!;
+      expect(box.width).toBeLessThan(32);
+
+      const text = label.getByText(statement);
+      const paragraph = (await text.boundingBox())!;
+      expect(paragraph.x).toBeGreaterThan(box.x + box.width);
+      expect(paragraph.width).toBeGreaterThan(row.width * 0.75);
+      expect(paragraph.x + paragraph.width).toBeLessThanOrEqual(row.x + row.width + 1);
+      expect(Math.abs(box.y - paragraph.y)).toBeLessThan(10);
+      await text.click();
+      await expect(checkbox).toBeChecked();
+    });
+  }
+}
+
 test("signup requires confirmation and recovery uses fixed same-origin callbacks", async ({
   page,
 }) => {
@@ -206,11 +261,18 @@ test("signup requires confirmation and recovery uses fixed same-origin callbacks
   await page
     .getByLabel("Conferma password", { exact: true })
     .fill(password + "mismatch");
+  const declaration = page.getByRole("checkbox", { name: /Dichiaro/ });
+  await expect(declaration).not.toBeChecked();
+  await page.getByRole("button", { name: "Registrati", exact: true }).click();
+  expect(api.requests.some((r) => r.path.startsWith("/auth/v1/signup"))).toBeFalsy();
+  await declaration.check();
   await page.getByRole("button", { name: "Registrati", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("non coincidono");
   expect(
     api.requests.some((r) => r.path.startsWith("/auth/v1/signup")),
   ).toBeFalsy();
+  await page.getByLabel("Nome (facoltativo)", { exact: true }).fill("Éléonore");
+  await page.getByLabel("Cognome (facoltativo)", { exact: true }).fill("李");
   await page.getByLabel("Conferma password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Registrati", exact: true }).click();
   await expect(page.locator(".account").getByRole("status")).toContainText(
@@ -223,6 +285,10 @@ test("signup requires confirmation and recovery uses fixed same-origin callbacks
     encodeURIComponent("http://127.0.0.1:5173/auth/callback"),
   );
   expect(signup.body.code_challenge).toBeTruthy();
+  expect(signup.body.data).toEqual({
+    given_name: "Éléonore", family_name: "李",
+    age_declaration: { affirmed: true, version: "2026-12-03-v1" },
+  });
   expect(
     api.requests.some((r) => r.path.startsWith("/rest/v1/profiles")),
   ).toBeFalsy();
@@ -318,6 +384,8 @@ test("email confirmation exchanges PKCE code only once and creates a profile aft
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Conferma password", { exact: true }).fill(password);
+  await page.getByLabel("Nome (facoltativo)", { exact: true }).fill("Éléonore");
+  await page.getByRole("checkbox", { name: /Dichiaro/ }).check();
   await page.getByRole("button", { name: "Registrati", exact: true }).click();
   await expect(page.locator(".account").getByRole("status")).toContainText(
     "Controlla la posta",
@@ -344,6 +412,9 @@ test("email confirmation exchanges PKCE code only once and creates a profile aft
           .length,
     )
     .toBeGreaterThan(0);
+  expect(api.requests.find((r) =>
+    r.method === "POST" && r.path.startsWith("/rest/v1/profiles"),
+  )?.body).toMatchObject({ id, given_name: "Éléonore" });
   await page.screenshot({
     path: "test-results/auth-desktop.png",
     fullPage: true,
@@ -363,7 +434,7 @@ test("revoked refresh token returns to login without touching local data", async
   expect(await page.evaluate(() => localStorage.getItem("tj-pipes-v1"))).toBe(
     "[]",
   );
-  await expect(page.getByText(`Accesso come ${email}`)).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Account" })).toHaveCount(0);
 });
 
 test("logout propagates to another tab", async ({ page, context }) => {
@@ -431,7 +502,7 @@ test("header account disclosure supports keyboard navigation and restores focus"
   await account.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Account" });
   await expect(dialog.getByRole("heading")).toBeFocused();
-  await expect(dialog.getByText(`Accesso come ${email}`)).toBeVisible();
+  await expect(dialog.getByLabel("Email", { exact: true })).toHaveValue(email);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -468,5 +539,109 @@ test("account menu fits on a narrow touch viewport, closes outside and logs out"
     await expect(trigger).toHaveCount(0);
   } finally {
     await context.close();
+  }
+});
+
+test("profile resumes after load and save failures, preserves drafts and detects concurrent changes", async ({ page, context }) => {
+  const api = await mock(page);
+  api.failNameLoad(true);
+  await openAccount(page);
+  await login(page);
+  await expect(page.getByRole("navigation")).toBeVisible();
+
+  const trigger = page.getByRole("button", { name: "Menu account" });
+  async function openProfile() {
+    await openAccountMenu(page);
+    await page.getByRole("button", { name: "Account", exact: true }).click();
+  }
+  await openProfile();
+  const dialog = page.getByRole("dialog", { name: "Account" });
+  await expect(dialog.getByRole("alert")).toContainText("Impossibile caricare");
+  api.failNameLoad(false);
+  await dialog.getByRole("button", { name: "Ricarica profilo", exact: true }).click();
+  const given = dialog.getByLabel("Nome", { exact: true });
+  const family = dialog.getByLabel("Cognome", { exact: true });
+  const save = dialog.getByRole("button", { name: "Salva profilo" });
+  await given.fill("Éléonore");
+  await family.fill("李");
+  page.once("dialog", (prompt) => prompt.dismiss());
+  await page.keyboard.press("Escape");
+  await expect(given).toHaveValue("Éléonore");
+
+  api.failNameSave(true);
+  await save.click();
+  await expect(dialog.getByRole("alert")).toContainText("Impossibile salvare");
+  await expect(family).toHaveValue("李");
+  api.failNameSave(false);
+  api.changeNames({ given_name: "Altra scheda", family_name: null });
+  await save.click();
+  await expect(dialog.getByRole("alert")).toContainText("Il profilo è cambiato");
+  await expect(given).toHaveValue("Éléonore");
+  page.once("dialog", (prompt) => prompt.accept());
+  await dialog.getByRole("button", { name: "Ricarica profilo" }).click();
+  await expect(given).toHaveValue("Altra scheda");
+  await given.fill("Éléonore");
+  await family.fill("李");
+  await save.click();
+  await expect(dialog.getByRole("status")).toContainText("Profilo salvato");
+  await dialog.getByRole("button", { name: "Chiudi" }).click();
+  await expect(trigger).toHaveText("É李");
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([
+    ["sb-auth-test-auth-token"], [],
+  ]);
+  await page.reload();
+  await expect(trigger).toHaveText("É李");
+  await openProfile();
+  await given.fill("");
+  await save.click();
+  await expect(dialog.getByRole("status")).toContainText("Profilo salvato");
+  await dialog.getByRole("button", { name: "Chiudi" }).click();
+  await expect(trigger).toHaveText("李");
+  await signOut(page);
+  await expect(trigger).toHaveCount(0);
+});
+
+test("legal pages are public, bilingual and introduce no browser cookies or storage", async ({ page, context }) => {
+  const api = await mock(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#privacy");
+  await expect(page.getByRole("heading", { name: "Informativa sulla privacy" })).toBeVisible();
+  const contact = page.getByRole("link", { name: "alexungaro.dev@gmail.com" });
+  await expect(contact).toHaveAttribute("href", "mailto:alexungaro.dev@gmail.com");
+  await expect(page.getByText(/Alessandro Ungaro.*Irlanda/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Da completare prima degli inviti" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  await page.getByRole("combobox", { name: "Lingua" }).selectOption("en");
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await expect(contact).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Before inviting users" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("link", { name: "Tobacco disclaimer" }).click();
+  await expect(page.getByRole("heading", { name: "Tobacco disclaimer" })).toBeFocused();
+  await expect(page.getByText(/does not sell or distribute/)).toBeVisible();
+  await expect(page.getByText(/does not verify identity/)).toBeVisible();
+  await page.getByRole("combobox", { name: "Language" }).selectOption("it");
+  await expect(page.getByRole("heading", { name: "Disclaimer sul tabacco" })).toBeVisible();
+  await expect(page.getByText(/non costituisce una verifica dell’identità/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(api.requests.some(({ path }) => path.startsWith("/rest/v1/"))).toBeFalsy();
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([["tj-language"], []]);
+});
+
+test("signed-in users can open both public documents from the Account menu on mobile", async ({ page }) => {
+  await mock(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await login(page);
+
+  for (const title of ["Informativa sulla privacy", "Disclaimer sul tabacco"]) {
+    await openAccountMenu(page);
+    await page.getByRole("button", { name: title, exact: true }).click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
 });

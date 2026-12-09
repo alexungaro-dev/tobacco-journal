@@ -1,5 +1,5 @@
-export const APP_NAME = "Tobacco Journal";
-export const APP_MONOGRAM = "TJ";
+export const APP_NAME = "Tobacodex";
+export const APP_SUBTITLE = "Your Personal Tobacco Compendium";
 export const MODULES = [
   "dashboard",
   "pipes",
