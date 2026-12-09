@@ -21,6 +21,18 @@ import { profileInitials } from "./auth/profile";
 import { StockAlertPreferences } from "./components/StockAlerts";
 import type { Catalogue } from "./data/smokingJournal";
 import { CloudCatalogue } from "./components/CloudCatalogue";
+import logoEnSmall from "./assets/brand/logo-en-480.webp";
+import logoEnLarge from "./assets/brand/logo-en-960.webp";
+import logoItSmall from "./assets/brand/logo-it-480.webp";
+import logoItLarge from "./assets/brand/logo-it-960.webp";
+import wordmarkEn from "./assets/brand/wordmark-en.webp";
+import wordmarkIt from "./assets/brand/wordmark-it.webp";
+
+const branding = {
+  en: { small: logoEnSmall, large: logoEnLarge, wordmark: wordmarkEn },
+  it: { small: logoItSmall, large: logoItLarge, wordmark: wordmarkIt },
+};
+
 const DashboardView = lazy(() =>
   import("./components/DashboardView").then((m) => ({
     default: m.DashboardView,
@@ -76,6 +88,7 @@ export default function App() {
     ? auth.session
     : null;
   const owner = signedIn?.user.id;
+  const logo = branding[i18n.resolvedLanguage === "it" ? "it" : "en"];
   const personalProfile = useProfileNames(auth.profileReady ? owner : undefined);
   const names = personalProfile.current?.names;
   const activePanel = panel?.owner === owner ? panel?.view : undefined;
@@ -140,8 +153,12 @@ export default function App() {
     <>
       <header className="top">
         <div className="topinner">
-          <div>
-            <div className="brand">{APP_NAME}</div>
+          <div className="top-brand">
+            {signedIn ? (
+              <img className="brand-wordmark" src={logo.wordmark} width={396} height={72} alt={t("wordmarkAlt")} />
+            ) : publicPage && (
+              <div className="brand">{APP_NAME}</div>
+            )}
             <div className="tagline" lang="en">{APP_SUBTITLE}</div>
           </div>
           <div className="toptools">
@@ -177,9 +194,7 @@ export default function App() {
                 }}
                 onLogout={() => void logout()}
               />
-            ) : (
-              <span className="brand-emblem" aria-hidden="true" />
-            )}
+            ) : null}
           </div>
         </div>
       </header>
@@ -281,6 +296,17 @@ export default function App() {
         </main>
       ) : (
         <main hidden={publicPage} className="shell auth-shell">
+          {!publicPage && !auth.loading && (
+            <img
+              className="auth-logo"
+              src={logo.small}
+              srcSet={`${logo.small} 480w, ${logo.large} 960w`}
+              sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
+              width={960}
+              height={640}
+              alt={t("logoAlt")}
+            />
+          )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
               key={auth.recovery ? auth.session?.user.id ?? "recovery" : "guest"}

@@ -69,23 +69,15 @@ textarea:focus-visible,
   letter-spacing: 0.04em;
   margin-top: 5px;
 }
-.brand-emblem {
-  flex: none;
-  width: 29px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: #c3a66d;
-  border: 1px solid currentColor;
-  border-left: 4px double currentColor;
-  border-bottom: 4px double currentColor;
-  border-radius: 3px 4px 4px 3px;
+.top-brand {
+  min-width: 0;
 }
-.brand-emblem::before {
-  content: "";
-  width: 10px;
-  height: 6px;
-  border-block: 1px solid currentColor;
+.brand-wordmark {
+  display: block;
+  width: 175px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 3px;
 }
 .nav {
   display: flex;
@@ -465,6 +457,7 @@ textarea::placeholder {
 }
 .toptools {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 16px;
 }
@@ -502,15 +495,31 @@ button:disabled {
   .toptools {
     gap: 8px;
   }
-  .brand-emblem {
-    display: none;
-  }
 }
 
 .auth-shell:not([hidden]) {
   display: grid;
   justify-items: center;
-  padding-top: clamp(28px, 9vh, 96px);
+  gap: clamp(18px, 3vw, 36px);
+  padding-top: clamp(24px, 5vh, 64px);
+}
+
+.auth-logo {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  border-radius: 8px;
+}
+
+@media (min-width: 860px) {
+  .auth-shell:not([hidden]):has(.auth-logo) {
+    grid-template-columns: minmax(0, 540px) minmax(0, 420px);
+    justify-content: center;
+    align-items: start;
+  }
+  .auth-logo {
+    width: 100%;
+  }
 }
 
 .auth-screen {

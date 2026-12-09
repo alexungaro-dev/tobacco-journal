@@ -530,7 +530,7 @@ test("account menu fits on a narrow touch viewport, closes outside and logs out"
     const position = await popover.boundingBox();
     expect(position!.x).toBeGreaterThanOrEqual(0);
     expect(position!.x + position!.width).toBeLessThanOrEqual(320);
-    await page.locator(".brand").tap();
+    await page.getByRole("img", { name: "Tobacodex wordmark" }).tap();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await trigger.tap();
     await popover.getByRole("button", { name: "Sign out" }).tap();
