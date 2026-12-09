@@ -1,3 +1,4 @@
+import { APP_NAME } from "../config";
 import { PublicPage } from "./PublicPage";
 import { useTranslation } from "react-i18next";
 
@@ -6,7 +7,8 @@ export type LegalDocument = "privacy" | "disclaimer";
 export function LegalLinks() {
   const { t } = useTranslation();
   return (
-    <footer className="shell legal-links" aria-label={t("legal.links")}>
+    <footer className="shell legal-links" aria-label={t("legal.links", { appName: APP_NAME })}>
+      <span className="footer-brand">{APP_NAME}</span>
       <a href="#privacy">{t("legal.privacy")}</a>
       <a href="#disclaimer">{t("legal.disclaimer")}</a>
     </footer>

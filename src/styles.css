@@ -63,23 +63,29 @@ textarea:focus-visible,
   color: #eddcb9;
 }
 .tagline {
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.4;
   color: #b9a57e;
-  letter-spacing: 2.3px;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin-top: 5px;
 }
-.monogram {
-  font:
-    17px Georgia,
-    serif;
-  color: #c3a66d;
-  border: 1px solid #796643;
-  border-radius: 50%;
-  height: 43px;
-  width: 43px;
+.brand-emblem {
+  flex: none;
+  width: 29px;
+  height: 34px;
   display: grid;
   place-items: center;
+  color: #c3a66d;
+  border: 1px solid currentColor;
+  border-left: 4px double currentColor;
+  border-bottom: 4px double currentColor;
+  border-radius: 3px 4px 4px 3px;
+}
+.brand-emblem::before {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-block: 1px solid currentColor;
 }
 .nav {
   display: flex;
@@ -496,7 +502,7 @@ button:disabled {
   .toptools {
     gap: 8px;
   }
-  .monogram {
+  .brand-emblem {
     display: none;
   }
 }
@@ -1191,7 +1197,13 @@ body:has(.profile-dialog[open]) {
 }
 
 footer.legal-links {
+  align-items: baseline;
   padding-block: 1rem;
+}
+
+.footer-brand {
+  font-family: Georgia, serif;
+  color: #eddcb9;
 }
 
 .legal-links a,

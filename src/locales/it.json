@@ -1,5 +1,4 @@
 {
-  "tagline": "Una collezione personale e un diario di degustazione",
   "language": "Lingua",
   "nav": {
     "dashboard": "Dashboard",
@@ -534,8 +533,8 @@
   "legal": {
     "privacy": "Informativa sulla privacy",
     "disclaimer": "Disclaimer sul tabacco",
-    "links": "Informazioni legali",
-    "back": "Torna a Tobacco Journal",
+    "links": "Informazioni legali di {{appName}}",
+    "back": "Torna a {{appName}}",
     "draft": "Bozza da completare e verificare prima del rilascio pubblico.",
     "privacySections": [
       {
@@ -544,7 +543,7 @@
       },
       {
         "title": "Finalità e dati",
-        "text": "L’app usa email, identificativo account, eventuali nome e cognome, preferenze e autodichiarazione d’età per gestire l’accesso e il profilo. Cataloghi e Diario contengono le informazioni, le note e le eventuali fotografie che scegli di aggiungere. Le basi giuridiche vanno definite prima del rilascio."
+        "text": "Tobacodex usa email, identificativo account, eventuali nome e cognome, preferenze e autodichiarazione d’età per gestire l’accesso e il profilo. Cataloghi e Diario contengono le informazioni, le note e le eventuali fotografie che scegli di aggiungere. Le basi giuridiche vanno definite prima del rilascio."
       },
       {
         "title": "Servizi tecnici e sessione",
@@ -566,7 +565,7 @@
     "disclaimerSections": [
       {
         "title": "Uso dell’applicazione",
-        "text": "Tobacco Journal è uno strumento di catalogazione e diario personale. Non vende né distribuisce prodotti del tabacco e non costituisce un invito al consumo."
+        "text": "Tobacodex è uno strumento di catalogazione e diario personale. Non vende né distribuisce prodotti del tabacco e non costituisce un invito al consumo."
       },
       {
         "title": "Età e normativa applicabile",
@@ -585,7 +584,7 @@
       "dashboard": {
         "title": "Dashboard",
         "paragraphs": [
-          "Dopo l’accesso, la Dashboard riepiloga le schede dei cataloghi e le fumate registrate. Seleziona un conteggio per aprire il catalogo, una fumata recente per leggerne i dettagli o l’ultimo prodotto inserito per aprire la relativa scheda.",
+          "Dopo l’accesso a Tobacodex, la Dashboard riepiloga le schede dei cataloghi e le fumate registrate. Seleziona un conteggio per aprire il catalogo, una fumata recente per leggerne i dettagli o l’ultimo prodotto inserito per aprire la relativa scheda.",
           "Usa Nuova fumata per aprire l’editor del Diario. Il grafico delle frequenze usa la data delle fumate e il fuso orario del browser. Puoi cambiare periodo per consultare i conteggi recenti o lo storico."
         ]
       },

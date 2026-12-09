@@ -1,4 +1,6 @@
-# Tobacco Journal
+# Tobacodex
+
+Your Personal Tobacco Compendium
 
 Stato attuale — **Milestone 06**. La [Dashboard](docs/dashboard.md) è la schermata iniziale
 dopo l’accesso. Il catalogo richiede l'accesso a Supabase e comprende [sigari](docs/cloud-cigars.md), [tabacchi da pipa](docs/cloud-tobaccos.md) e
@@ -33,7 +35,7 @@ I test browser usano Chromium in `/usr/bin/chromium`. Su altre macchine impostar
 - `src/data/usePipes.ts`: stato React e commit solo dopo un salvataggio riuscito.
 - `src/types.ts`: formato delle schede; conserva anche campi aggiuntivi dei backup.
 - `src/i18n.ts`, `src/locales/it.json`, `en.json`: rilevamento lingua iniziale, preferenza `tj-language`, dizionari separati e fallback inglese.
-- `src/config.ts`: nome e monogramma modificabili centralmente, codici dei moduli futuri.
+- `src/config.ts`: nome e sottotitolo modificabili centralmente, codici dei moduli futuri.
 - `src/styles.css`: CSS del prototipo con piccoli adattamenti per navigazione, lingua e accessibilità.
 - `netlify.toml`: build, directory di pubblicazione e fallback SPA.
 

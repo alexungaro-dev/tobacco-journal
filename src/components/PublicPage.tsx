@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { APP_NAME } from "../config";
 
 export function PublicPage({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
@@ -12,7 +13,7 @@ export function PublicPage({ title, children }: { title: string; children: React
     <main className="shell public-page">
       <h1 tabIndex={-1} ref={heading}>{title}</h1>
       {children}
-      <a href="#">{t("legal.back")}</a>
+      <a href="#">{t("legal.back", { appName: APP_NAME })}</a>
     </main>
   );
 }

@@ -1,5 +1,4 @@
 {
-  "tagline": "A personal collection & tasting diary",
   "language": "Language",
   "nav": {
     "dashboard": "Dashboard",
@@ -534,8 +533,8 @@
   "legal": {
     "privacy": "Privacy policy",
     "disclaimer": "Tobacco disclaimer",
-    "links": "Legal information",
-    "back": "Back to Tobacco Journal",
+    "links": "{{appName}} legal information",
+    "back": "Back to {{appName}}",
     "draft": "Draft to complete and review before public release.",
     "privacySections": [
       {
@@ -544,7 +543,7 @@
       },
       {
         "title": "Purposes and data",
-        "text": "The app uses your email, account ID, optional first and last names, preferences and age declaration to operate your account and profile. Catalogues and the journal contain the information, notes and photos you choose to add. Legal bases must be established before release."
+        "text": "Tobacodex uses your email, account ID, optional first and last names, preferences and age declaration to operate your account and profile. Catalogues and the journal contain the information, notes and photos you choose to add. Legal bases must be established before release."
       },
       {
         "title": "Technical services and session",
@@ -566,7 +565,7 @@
     "disclaimerSections": [
       {
         "title": "Use of the application",
-        "text": "Tobacco Journal is a personal catalogue and journal. It does not sell or distribute tobacco products or encourage tobacco use."
+        "text": "Tobacodex is a personal catalogue and journal. It does not sell or distribute tobacco products or encourage tobacco use."
       },
       {
         "title": "Age and applicable law",
@@ -585,7 +584,7 @@
       "dashboard": {
         "title": "Dashboard",
         "paragraphs": [
-          "After signing in, use the Dashboard to see how many catalogue entries and smoking sessions you have. Select a count to open its catalogue, a recent session to read its details, or the latest addition to open its entry.",
+          "After signing in to Tobacodex, use the Dashboard to see how many catalogue entries and smoking sessions you have. Select a count to open its catalogue, a recent session to read its details, or the latest addition to open its entry.",
           "Select New session to open the Journal editor. The frequency chart uses session dates and your browser’s time zone. Switch periods to see recent counts or your full history."
         ]
       },

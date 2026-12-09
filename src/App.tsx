@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { APP_NAME, APP_MONOGRAM, MODULES, type Module } from "./config";
+import { APP_NAME, APP_SUBTITLE, MODULES, type Module } from "./config";
 import { LANGUAGE_KEY } from "./i18n";
 import { useAuthContext } from "./auth/AuthContext";
 import { TobaccoCatalogue } from "./components/TobaccoCatalogue";
@@ -142,7 +142,7 @@ export default function App() {
         <div className="topinner">
           <div>
             <div className="brand">{APP_NAME}</div>
-            <div className="tagline">{t("tagline")}</div>
+            <div className="tagline" lang="en">{APP_SUBTITLE}</div>
           </div>
           <div className="toptools">
             <select
@@ -178,7 +178,7 @@ export default function App() {
                 onLogout={() => void logout()}
               />
             ) : (
-              <div className="monogram">{APP_MONOGRAM}</div>
+              <span className="brand-emblem" aria-hidden="true" />
             )}
           </div>
         </div>
