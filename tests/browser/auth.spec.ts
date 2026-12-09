@@ -607,15 +607,41 @@ test("legal pages are public, bilingual and introduce no browser cookies or stor
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#privacy");
   await expect(page.getByRole("heading", { name: "Informativa sulla privacy" })).toBeVisible();
+  const contact = page.getByRole("link", { name: "alexungaro.dev@gmail.com" });
+  await expect(contact).toHaveAttribute("href", "mailto:alexungaro.dev@gmail.com");
+  await expect(page.getByText(/Alessandro Ungaro.*Irlanda/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Da completare prima degli inviti" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(await context.cookies()).toEqual([]);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
   await page.getByRole("combobox", { name: "Lingua" }).selectOption("en");
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await expect(contact).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Before inviting users" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByRole("link", { name: "Tobacco disclaimer" }).click();
   await expect(page.getByRole("heading", { name: "Tobacco disclaimer" })).toBeFocused();
   await expect(page.getByText(/does not sell or distribute/)).toBeVisible();
+  await expect(page.getByText(/does not verify identity/)).toBeVisible();
+  await page.getByRole("combobox", { name: "Language" }).selectOption("it");
+  await expect(page.getByRole("heading", { name: "Disclaimer sul tabacco" })).toBeVisible();
+  await expect(page.getByText(/non costituisce una verifica dell’identità/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(api.requests.some(({ path }) => path.startsWith("/rest/v1/"))).toBeFalsy();
   expect(await context.cookies()).toEqual([]);
   expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([["tj-language"], []]);
+});
+
+test("signed-in users can open both public documents from the Account menu on mobile", async ({ page }) => {
+  await mock(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await login(page);
+
+  for (const title of ["Informativa sulla privacy", "Disclaimer sul tabacco"]) {
+    await openAccountMenu(page);
+    await page.getByRole("button", { name: title, exact: true }).click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
 });
