@@ -36,8 +36,21 @@ async function expectBrand(page: Page, locale: "it" | "en", signedIn = false) {
     await expect(header.getByText("Tobacodex", { exact: true })).toHaveCount(0);
     await expect(page.locator(".auth-logo")).toHaveCount(0);
   } else {
-    const box = await image.boundingBox();
-    expect(box!.width / box!.height).toBeCloseTo(1.5, 2);
+    await expect(image).toHaveCSS("object-fit", "contain");
+    await expect(image).toHaveCSS("border-radius", "0px");
+    await expect(image).toHaveCSS("clip-path", "none");
+    const { naturalRatio, displayedRatio, inset } = await image.evaluate((img: HTMLImageElement) => {
+      const bounds = img.getBoundingClientRect();
+      const frame = img.parentElement!.getBoundingClientRect();
+      return {
+        naturalRatio: img.naturalWidth / img.naturalHeight,
+        displayedRatio: bounds.width / bounds.height,
+        inset: Math.min(bounds.left - frame.left, bounds.top - frame.top, frame.right - bounds.right, frame.bottom - bounds.bottom),
+      };
+    });
+    expect(naturalRatio).toBeCloseTo(1.5, 2);
+    expect(displayedRatio).toBeCloseTo(naturalRatio, 2);
+    expect(inset).toBeGreaterThanOrEqual(12);
   }
   const tagline = header.getByText(subtitle, { exact: true });
   await expect(tagline).toBeInViewport({ ratio: 1 });
@@ -47,7 +60,7 @@ async function expectBrand(page: Page, locale: "it" | "en", signedIn = false) {
   );
 }
 
-for (const width of [320, 1280]) {
+for (const width of [320, 390, 768, 1280]) {
   test(`Tobacodex is legible in Italian and English at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await cloudMock(page);

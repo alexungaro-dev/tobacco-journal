@@ -297,15 +297,17 @@ export default function App() {
       ) : (
         <main hidden={publicPage} className="shell auth-shell">
           {!publicPage && !auth.loading && (
-            <img
-              className="auth-logo"
-              src={logo.small}
-              srcSet={`${logo.small} 480w, ${logo.large} 960w`}
-              sizes="(min-width: 860px) 540px, (min-width: 470px) 420px, calc(100vw - 32px)"
-              width={960}
-              height={640}
-              alt={t("logoAlt")}
-            />
+            <div className="auth-logo-frame">
+              <img
+                className="auth-logo"
+                src={logo.small}
+                srcSet={`${logo.small} 480w, ${logo.large} 960w`}
+                sizes="(min-width: 860px) 508px, (min-width: 470px) 396px, calc(100vw - 56px)"
+                width={960}
+                height={640}
+                alt={t("logoAlt")}
+              />
+            </div>
           )}
           <Suspense fallback={<p role="status">{t("auth.loading")}</p>}>
             <Account
