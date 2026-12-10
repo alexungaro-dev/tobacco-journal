@@ -16,6 +16,7 @@ test("public help supports keyboard disclosure, local search and both languages 
   await backup.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/Un backup completo del database Supabase/)).toBeVisible();
+  await expect(page.getByText(/Account scegli Esporta i miei dati.*64 MiB/)).toBeVisible();
   await page.keyboard.press("Space");
   await expect(page.getByText(/Un backup completo del database Supabase/)).toBeHidden();
 
@@ -32,6 +33,10 @@ test("public help supports keyboard disclosure, local search and both languages 
   await page.getByRole("searchbox", { name: "Search the guide" }).fill("database backup");
   await expect(page.locator("summary")).toHaveText("Backup and import");
   await expect(page.getByText(/A full Supabase database backup/)).toBeVisible();
+  await expect(page.getByText(/Choose Export my data in Account.*64 MiB/)).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search the guide" }).fill("current password");
+  await expect(page.locator("summary")).toHaveText("Account");
+  await expect(page.getByText(/type DELETE and enter your current password/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Open Dashboard" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(new Set(requests)).toEqual(new Set([new URL(page.url()).origin]));

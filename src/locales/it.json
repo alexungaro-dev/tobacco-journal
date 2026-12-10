@@ -559,59 +559,55 @@
     "disclaimer": "Disclaimer sul tabacco",
     "links": "Informazioni legali di {{appName}}",
     "back": "Torna a {{appName}}",
-    "draft": "Informativa sul funzionamento attuale. Le verifiche da completare prima di invitare utenti sono indicate in fondo.",
-    "contactTitle": "Gestore e contatto",
-    "contactText": "Tobacodex è un progetto personale gratuito e senza pubblicità, sviluppato e gestito da Alessandro Ungaro, persona fisica residente in Irlanda. Il progetto è destinato inizialmente a un piccolo gruppo di amici maggiorenni.",
+    "contactTitle": "Titolare e contatti",
+    "contactText": "Alessandro Ungaro, persona fisica residente in Irlanda, gestisce Tobacodex e decide come vengono trattati i dati dell’app. Tobacodex è un progetto personale, gratuito e senza pubblicità, destinato inizialmente a un piccolo gruppo di utenti maggiorenni.",
     "contactLabel": "Per privacy e assistenza, scrivi a",
     "privacySections": [
       {
-        "title": "Registrazione e accesso",
-        "text": "Supabase Auth gestisce l’email, la credenziale derivata dalla password e l’identificativo dell’account. I dati tecnici di autenticazione comprendono lo stato di conferma dell’indirizzo e le informazioni necessarie per le sessioni. L’app usa l’email per la registrazione, la conferma dell’indirizzo e il recupero della password."
+        "title": "Accesso e sicurezza dell’account",
+        "text": "Supabase Auth tratta l’indirizzo email, un identificativo dell’account, una credenziale derivata dalla password, lo stato di conferma dell’indirizzo e i dati tecnici delle sessioni. Queste informazioni servono a registrarti, farti accedere, confermare l’indirizzo, recuperare la password e verificare di nuovo l’accesso prima della cancellazione dell’account. Per quest’ultima verifica la password viene inviata a Supabase Auth."
       },
       {
-        "title": "Profilo, cataloghi e Diario",
-        "text": "Nome e cognome sono facoltativi. Se li fornisci alla registrazione, i valori iniziali sono conservati nei metadati Auth e usati per inizializzare il profilo. Le modifiche in Account aggiornano il profilo. I metadati Auth possono conservare i valori iniziali. Cataloghi e Diario contengono le schede, le note e le fotografie che scegli di aggiungere. Questi dati servono a gestire l’account, mantenere le preferenze e rendere disponibili le funzioni del catalogo e del Diario."
+        "title": "Profilo e maggiore età",
+        "text": "Il profilo salva la lingua iniziale e le preferenze per gli avvisi di scorta. Nome e cognome sono facoltativi. Se li fornisci alla registrazione, i valori iniziali possono restare nei metadati Auth anche dopo una modifica in Account. La registrazione chiede di dichiarare che hai almeno 18 anni e invia a Supabase Auth la risposta e la versione del testo. La dichiarazione è un metadato modificabile dell’account. Il modulo non richiede data di nascita o documenti e non verifica l’età o l’identità."
       },
       {
-        "title": "Dichiarazione di maggiore età",
-        "text": "Il modulo di registrazione invia a Supabase Auth la conferma che dichiari di avere almeno 18 anni e la versione del testo della dichiarazione. Sono metadati dell’account modificabili dall’utente. Il modulo non richiede data di nascita o documenti e la dichiarazione non verifica l’identità."
+        "title": "Cataloghi, Diario e fotografie",
+        "text": "L’app salva le schede di pipe, tabacchi e sigari, le scorte, le fumate e le altre informazioni che aggiungi, come note, valutazioni e foto. Conserva anche identificativi, date di creazione e modifica e riferimenti storici del Diario. Alcune ricevute tecniche possono rimanere dopo l’eliminazione di una fumata per evitare doppi aggiornamenti delle scorte. Le foto cloud sono in uno spazio privato e i metadati collegano il file alla scheda, con percorso, formato e dimensione. Le immagini originali possono contenere metadati incorporati, come la posizione. Evita di inserire dati di altre persone nelle foto o nelle note se non ti servono."
       },
       {
-        "title": "Fornitori tecnici",
-        "text": "Supabase fornisce autenticazione, database e archiviazione privata delle foto. Netlify ospita l’interfaccia. Le verifiche sui fornitori e sul trattamento dei dati sono elencate in fondo."
+        "title": "Fornitori e dati tecnici",
+        "text": "Supabase fornisce autenticazione, database, archiviazione privata delle foto e la funzione che gestisce l’eliminazione dell’account. Netlify ospita l’interfaccia. Le email di conferma e recupero sono gestite tramite Supabase Auth. I servizi tecnici possono conservare log operativi relativi alle richieste, agli errori e alla consegna delle email."
       },
       {
-        "title": "Sessione e dati nel browser",
-        "text": "Il browser conserva una sessione persistente, compresi i token che mantengono l’accesso, informazioni temporanee per conferma e recupero e la lingua selezionata. Un eventuale archivio storico delle pipe, con note e foto, rimane nel browser anche dopo l’uscita. L’importazione di quel contenuto nell’account richiede una scelta esplicita."
+        "title": "Sessione, archivio locale e lingua",
+        "text": "Il browser conserva i token necessari per restare connesso, dati temporanei per la conferma o il recupero dell’account e la lingua selezionata. Esci chiude la sessione corrente. Un eventuale archivio storico delle pipe, con note e foto, rimane nel browser anche dopo l’uscita o l’eliminazione dell’account. L’import nell’account richiede una scelta esplicita. Puoi gestire l’archivio locale e i file scaricati dal dispositivo che li conserva."
       },
       {
-        "title": "Esportazioni JSON",
-        "text": "Puoi esportare separatamente i cataloghi Pipe, Tabacchi e Sigari e il Diario. I file possono includere note e fotografie disponibili. Restano fuori l’identità Auth, le credenziali, le sessioni, il profilo, le preferenze, la dichiarazione d’età e i log. Le esportazioni sono copie dei contenuti dell’app. Il ripristino dell’identità o di un intero progetto Supabase richiede strumenti distinti. I file scaricati restano nella destinazione che hai scelto."
+        "title": "Esportazione dei dati da Account",
+        "text": "Esporta i miei dati prepara un JSON con il profilo e le preferenze, alcuni metadati Auth, i cataloghi, il Diario e i relativi metadati e file fotografici recuperabili. Il limite è 64 MiB. Se il file supera il limite o una lettura o verifica fallisce, l’app non propone un download parziale. Il file non include password, token, log dei fornitori, backup amministrativi o il vecchio archivio presente solo nel browser. Gli export delle singole raccolte restano separati. Il JSON di Account non può essere importato dall’app né ripristinare l’identità Auth. I file scaricati possono contenere dati personali e fotografie."
       },
       {
-        "title": "Accesso, rettifica ed eliminazione",
-        "text": "Per chiedere accesso, rettifica o eliminazione dei dati, scrivi all’indirizzo di contatto indicato sopra. Puoi richiedere l’eliminazione definitiva anche dalla sezione Account dopo aver effettuato l’accesso. La richiesta via email richiede una gestione amministrativa, la cui procedura deve ancora essere collaudata. L’invio della richiesta non avvia una cancellazione automatica."
+        "title": "Eliminazione definitiva",
+        "text": "In Account puoi richiedere l’eliminazione definitiva. Esporta prima i dati che vuoi conservare, poi conferma con la parola richiesta e la password attuale. L’app verifica di nuovo l’accesso. La procedura elimina le fotografie cloud e poi i dati attivi dell’account e le sessioni. Se un passaggio si interrompe, puoi riprendere la richiesta con una nuova verifica. In caso di esito incerto, scrivi al contatto privacy. L’app chiude la sessione locale solo quando riceve conferma del completamento."
       },
       {
-        "title": "Dati attivi, file, log e backup",
-        "text": "I dati attivi dell’account e dei cataloghi sono nel database. I file nel servizio Storage vanno gestiti separatamente, anche quando si eliminano i relativi metadati dal database. Log tecnici e backup possono avere cicli di conservazione propri, ancora da confermare. Copie nel browser e file già scaricati si gestiscono sul dispositivo che li conserva."
+        "title": "Dati attivi e conservazione delle copie",
+        "text": "I dati attivi servono a rendere disponibili l’account e le funzioni che usi. La cancellazione dal servizio attivo non rimuove nello stesso momento eventuali copie da backup, log tecnici o sistemi di posta. Queste copie possono rimanere fino alla scadenza prevista per il relativo servizio o archivio. Per sapere quali dati possono ancora esistere dopo una cancellazione, scrivi al contatto privacy."
+      },
+      {
+        "title": "I tuoi diritti e come contattarci",
+        "text": "Scrivi al contatto sopra per chiedere accesso, rettifica o cancellazione dei tuoi dati. Ove applicabile, puoi anche chiedere la limitazione del trattamento, opporti al trattamento o chiedere la portabilità. Potremmo chiederti le informazioni necessarie per verificare la tua identità. Non inviare password o token per email. Puoi presentare un reclamo alla Data Protection Commission irlandese o a un’altra autorità di controllo competente."
       }
-    ],
-    "pendingTitle": "Da completare prima degli inviti",
-    "pendingItems": [
-      "Verificare eventuali ulteriori recapiti obbligatori del gestore e definire le basi giuridiche per ciascuna finalità.",
-      "Confermare regioni di hosting e trattamento, destinatari e ruoli dei fornitori, compreso il servizio email, ed eventuali trasferimenti internazionali e relative garanzie.",
-      "Definire i tempi o criteri di conservazione per account, dichiarazioni, foto, email, log e backup.",
-      "Collaudare la gestione delle richieste via email e la procedura di eliminazione amministrativa, compresi sessioni, fotografie e trattamento delle copie di backup."
     ],
     "disclaimerSections": [
       {
         "title": "Uso di Tobacodex",
-        "text": "Tobacodex è un’app di catalogazione e diario personale. Non vende né distribuisce tabacco e non ne promuove il consumo."
+        "text": "Tobacodex è un progetto personale per catalogare pipe, tabacchi e sigari e annotare le proprie esperienze di fumata. Non vende né distribuisce tabacco e non ne promuove il consumo."
       },
       {
         "title": "Età minima",
-        "text": "Tobacodex è destinato esclusivamente a persone di almeno 18 anni. La dichiarazione resa alla registrazione è un’autodichiarazione e non costituisce una verifica dell’identità."
+        "text": "Tobacodex è destinato solo a chi ha almeno 18 anni. La dichiarazione resa alla registrazione è un’autodichiarazione, non costituisce una verifica dell’età o dell’identità e non sostituisce eventuali requisiti locali."
       },
       {
         "title": "Normativa applicabile",
@@ -672,15 +668,16 @@
       "backup": {
         "title": "Backup e importazione",
         "paragraphs": [
-          "Scarica un file con Esporta dati JSON in ciascun catalogo e nel Diario. Ogni file riguarda la raccolta da cui lo esporti e può contenere dati personali e fotografie. Questi file aiutano a trasferire o recuperare le schede. Un backup completo del database Supabase è un’operazione separata e comprende dati di servizio, come account e preferenze, che i file dell’app non esportano.",
-          "Per recuperare le schede usa Importa dati JSON nella sezione corrispondente. Controlla l’anteprima, salva una copia preventiva e conferma nell’account giusto. L’importazione aggiunge le schede ammesse, segnala esclusioni e duplicati e preserva le schede già presenti. L’importazione nel Diario lascia invariate le scorte."
+          "Da Account scegli Esporta i miei dati per ottenere un JSON con profilo, preferenze, alcuni metadati Auth, cataloghi, Diario e fotografie cloud. Il limite è 64 MiB. Se l’app non può completare o verificare l’export, non scarica un file parziale. Un backup completo del database Supabase è un’operazione separata e le copie dei file Storage vanno gestite a parte.",
+          "Per trasferire le schede usa Esporta dati JSON e Importa dati JSON nella stessa raccolta. Controlla l’anteprima, salva una copia preventiva e conferma nell’account giusto. L’import aggiunge le schede ammesse, segnala esclusioni e duplicati e preserva le schede già presenti. L’import nel Diario lascia invariate le scorte. L’export di Account non è un file di importazione."
         ]
       },
       "account": {
         "title": "Account",
         "paragraphs": [
           "Per registrarti servono email, password e dichiarazione di maggiore età. Se ricevi l’email di conferma, apri il collegamento nello stesso browser usato per registrarti. Dalla schermata di login puoi richiedere il recupero della password.",
-          "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente."
+          "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente.",
+          "Per eliminare definitivamente l’account, apri Eliminazione definitiva dell’account, digita ELIMINA e inserisci la password attuale. Esporta prima ciò che vuoi conservare. Se l’operazione si interrompe, riprova dopo una nuova verifica. I file scaricati e l’archivio presente solo nel browser restano sul dispositivo."
         ]
       },
       "privacy": {
