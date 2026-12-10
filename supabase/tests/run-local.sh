@@ -85,3 +85,22 @@ for sql in supabase/migrations/20261203120000_profile_names.sql \
   docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 < "$sql"
 done
 echo 'PASS: profile name constraints, RLS and signup hook contract'
+
+docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+-- Minimal contracts for the local Auth and Storage tests.
+create role service_role nologin;
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade
+);
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade
+);
+create table auth.refresh_tokens (user_id text not null);
+alter table storage.objects add column owner_id text;
+SQL
+for sql in supabase/migrations/20261210163000_account_deletion.sql \
+  supabase/tests/account-deletion.sql; do
+  docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 < "$sql"
+done

@@ -517,6 +517,16 @@
       "all": "All history"
     }
   },
+  "accountDeletion": {
+    "title": "Permanently delete your account",
+    "notice": "This is irreversible. It deletes your account, active data in the service and cloud photographs. Use Export my data first. Downloaded copies and data stored only in your browser remain on your device.",
+    "keyword": "DELETE",
+    "confirm": "Type {{keyword}} to confirm",
+    "action": "Delete my account",
+    "working": "Deleting your account…",
+    "session": "The server did not confirm deletion and your session is no longer valid. If you can still sign in, try again. Contact support to verify the outcome.",
+    "retry": "The server did not confirm complete deletion. Try again to resume. Contact support if the problem persists."
+  },
   "accountExport": {
     "action": "Export my data",
     "description": "Download a JSON file with your profile, catalogues, journal and cloud photographs. The file contains personal data.",
@@ -577,7 +587,7 @@
       },
       {
         "title": "Access, correction and deletion",
-        "text": "To request access to, correction of or deletion of your data, write to the contact address above. The app currently has no self-service account deletion. Email requests require administrative handling, and the procedure still needs testing. Sending an email does not trigger automatic deletion."
+        "text": "To request access to, correction of or deletion of your data, write to the contact address above. You can also request permanent deletion from Account after signing in. Email requests require administrative handling, and the procedure still needs testing. Sending an email does not trigger automatic deletion."
       },
       {
         "title": "Active data, files, logs and backups",
