@@ -19,12 +19,10 @@ export function LegalLinks() {
 export function LegalPage({ document }: { document: LegalDocument }) {
   const { t } = useTranslation();
   const sections = t(`legal.${document}Sections`, { returnObjects: true }) as Array<{ title: string; text: string }>;
-  const pendingItems = t("legal.pendingItems", { returnObjects: true }) as string[];
   return (
     <PublicPage key={document} title={t(`legal.${document}`)}>
       {document === "privacy" && (
         <section>
-          <p role="note">{t("legal.draft")}</p>
           <h2>{t("legal.contactTitle")}</h2>
           <p>{t("legal.contactText")}</p>
           <p>
@@ -34,12 +32,6 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         </section>
       )}
       {sections.map(({ title, text }) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
-      {document === "privacy" && (
-        <section>
-          <h2>{t("legal.pendingTitle")}</h2>
-          <ul>{pendingItems.map((item) => <li key={item}>{item}</li>)}</ul>
-        </section>
-      )}
     </PublicPage>
   );
 }

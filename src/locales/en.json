@@ -559,59 +559,55 @@
     "disclaimer": "Tobacco disclaimer",
     "links": "{{appName}} legal information",
     "back": "Back to {{appName}}",
-    "draft": "This policy describes how the app currently works. The checks still needed before inviting users are listed below.",
-    "contactTitle": "Operator and contact",
-    "contactText": "Tobacodex is a free personal project with no advertising, developed and operated by Alessandro Ungaro, an individual residing in Ireland. It is initially intended for a small group of adult friends.",
+    "contactTitle": "Controller and contact",
+    "contactText": "Alessandro Ungaro, an individual residing in Ireland, operates Tobacodex and decides how the app’s data is processed. Tobacodex is a free personal project with no advertising, initially intended for a small group of adult users.",
     "contactLabel": "For privacy and support, email",
     "privacySections": [
       {
-        "title": "Registration and sign-in",
-        "text": "Supabase Auth manages your email address, a credential derived from your password and your account ID. Technical authentication data includes your email confirmation status and information needed to manage sessions. The app uses your email for registration, address confirmation and password recovery."
+        "title": "Sign-in and account security",
+        "text": "Supabase Auth processes your email address, an account ID, a credential derived from your password, your email confirmation status and technical session data. This information is used to register you, sign you in, confirm your email address, restore access and verify your sign-in again before account deletion. For that verification, your password is sent to Supabase Auth."
       },
       {
-        "title": "Profile, catalogues and journal",
-        "text": "First and last names are optional. If you provide them at sign-up, the initial values are kept in Auth metadata and used to set up your profile. Editing them in Account updates the profile. Auth metadata may retain the initial values. The catalogues and journal contain the entries, notes and photographs you choose to add. The app uses these data to manage your account, retain your preferences and provide the catalogue and journal features."
+        "title": "Profile and age declaration",
+        "text": "Your profile stores your initial language and stock alert preferences. First and last names are optional. If you enter them when registering, the initial values may remain in Auth metadata after an edit in Account. Registration asks you to declare that you are at least 18 and sends Supabase Auth your answer and the version of the declaration text. The declaration is editable account metadata. The form does not ask for your date of birth or documents and does not verify your age or identity."
       },
       {
-        "title": "Age declaration",
-        "text": "The registration form sends Supabase Auth your declaration that you are at least 18 and the version of the declaration text. The user can edit this account metadata. The form does not ask for your date of birth or documents, and the declaration does not verify your identity."
+        "title": "Catalogues, journal and photographs",
+        "text": "The app stores your pipe, tobacco and cigar entries, stock information, smoking sessions and details you add, such as notes, ratings and photos. It also retains IDs, creation and update dates and historical journal references. Some technical receipts may remain after you delete a smoking session to prevent duplicate stock updates. Cloud photos are stored privately and metadata links the file to its entry, including path, format and size. Original images may contain embedded metadata such as location. Avoid including other people’s data in photos or notes unless you need it."
       },
       {
-        "title": "Technical providers",
-        "text": "Supabase provides authentication, a database and private photo storage. Netlify hosts the interface. The outstanding checks on providers and data processing are listed below."
+        "title": "Technical providers and data",
+        "text": "Supabase provides authentication, a database, private photo storage and the function that handles account deletion. Netlify hosts the interface. Confirmation and recovery emails are handled through Supabase Auth. Technical services may retain operational logs about requests, errors and email delivery."
       },
       {
-        "title": "Sessions and browser data",
-        "text": "Your browser stores a persistent session, including tokens that keep you signed in, temporary information for email confirmation and recovery, and your selected language. Any existing legacy pipe archive, including notes and photos, stays in the browser after sign-out. Importing it into your account requires an explicit action."
+        "title": "Sessions, local archive and language",
+        "text": "Your browser stores the tokens that keep you signed in, temporary information for email confirmation or account recovery, and your selected language. Sign out ends the current session. Any legacy pipe archive, including notes and photos, remains in your browser after sign-out or account deletion. Importing it into your account requires an explicit action. You can manage the local archive and downloaded files on the device that holds them."
       },
       {
-        "title": "JSON exports",
-        "text": "You can export the Pipes, Tobacco and Cigars catalogues and the Journal separately. Files may include notes and available photos. The exports exclude your Auth identity, credentials, sessions, profile, preferences, age declaration and logs. They are copies of app content. Restoring an identity or an entire Supabase project requires separate tools. Downloaded files remain where you saved them."
+        "title": "Exporting your data from Account",
+        "text": "Export my data prepares a JSON file with your profile and preferences, selected Auth metadata, catalogues, journal, and their photo metadata and recoverable files. The limit is 64 MiB. If the file exceeds the limit or a read or verification fails, the app does not offer a partial download. The file excludes passwords, tokens, provider logs, administrative backups and any legacy archive stored only in your browser. The individual collection exports remain separate. The Account JSON cannot be imported into the app or restore your Auth identity. Downloaded files can contain personal data and photos."
       },
       {
-        "title": "Access, correction and deletion",
-        "text": "To request access to, correction of or deletion of your data, write to the contact address above. You can also request permanent deletion from Account after signing in. Email requests require administrative handling, and the procedure still needs testing. Sending an email does not trigger automatic deletion."
+        "title": "Permanent deletion",
+        "text": "You can request permanent deletion in Account. Export anything you want to keep first, then confirm with the requested word and your current password. The app verifies your sign-in again. The procedure removes cloud photos, then active account data and sessions. If a step is interrupted, you can resume the request after a new verification. If the outcome is uncertain, email the privacy contact. The app ends your local session only when it receives confirmation of completion."
       },
       {
-        "title": "Active data, files, logs and backups",
-        "text": "Active account and catalogue data is held in the database. Files in the Storage service must be handled separately, even when their database metadata is deleted. Technical logs and backups may have separate retention schedules that still need confirmation. Browser copies and downloaded files are managed on the device that holds them."
+        "title": "Active data and retained copies",
+        "text": "Active data is used to provide your account and the features you use. Deletion from the live service does not simultaneously remove possible copies from backups, technical logs or email systems. These copies may remain until the relevant service or archive retention period expires. To ask what data may still exist after deletion, contact the privacy email above."
+      },
+      {
+        "title": "Your rights and how to contact us",
+        "text": "Email the contact above to request access to, correction of or deletion of your data. Where applicable, you can also ask to restrict processing, object to processing or request data portability. We may ask for information needed to verify your identity. Do not send passwords or tokens by email. You can lodge a complaint with Ireland’s Data Protection Commission or another competent supervisory authority."
       }
-    ],
-    "pendingTitle": "Before inviting users",
-    "pendingItems": [
-      "Check whether any additional operator contact details are required and establish the legal basis for each purpose.",
-      "Confirm hosting and processing regions, recipients and provider roles, including the email service, and any international transfers and safeguards.",
-      "Define retention periods or criteria for accounts, declarations, photos, emails, logs and backups.",
-      "Test how email requests are handled and how administrative deletion works, including sessions, photographs and backup copies."
     ],
     "disclaimerSections": [
       {
         "title": "Use of Tobacodex",
-        "text": "Tobacodex is a personal catalogue and journal. It does not sell or distribute tobacco or promote its use."
+        "text": "Tobacodex is a personal project for cataloguing pipes, cigars and tobaccos and recording your smoking experiences. It does not sell or distribute tobacco or promote its use."
       },
       {
         "title": "Minimum age",
-        "text": "Tobacodex is intended exclusively for people aged 18 or over. The statement made at registration is a self-declaration and does not verify identity."
+        "text": "Tobacodex is only for people aged 18 or over. The statement made at registration is a self-declaration. It does not verify identity or age or replace any applicable local requirements."
       },
       {
         "title": "Applicable law",
@@ -672,15 +668,16 @@
       "backup": {
         "title": "Backup and import",
         "paragraphs": [
-          "Use Export JSON data in each catalogue and in the Journal. Each file covers the collection you exported and may contain personal data and photos. These files help you transfer or recover entries. A full Supabase database backup is a separate operation and includes service data, such as accounts and preferences, that the app’s JSON files do not export.",
-          "To recover entries, use Import JSON data in the matching section. Review the preview, save a copy before importing and confirm the destination account. Import adds eligible entries, reports exclusions and duplicates, and preserves existing entries. Journal imports leave stock unchanged."
+          "Choose Export my data in Account for a JSON file with your profile, preferences, selected Auth metadata, catalogues, journal and cloud photos. The limit is 64 MiB. If the app cannot complete or verify the export, it does not download a partial file. A full Supabase database backup is a separate operation and Storage file copies must be handled separately.",
+          "To transfer entries, use Export JSON data and Import JSON data in the same collection. Review the preview, save a copy before importing and confirm the destination account. Import adds eligible entries, reports exclusions and duplicates, and preserves existing entries. Journal imports leave stock unchanged. The Account export cannot be imported."
         ]
       },
       "account": {
         "title": "Account",
         "paragraphs": [
           "To register, enter an email and password and complete the age declaration. If you receive a confirmation email, open its link in the same browser you used to register. You can request a password reset from the sign-in screen.",
-          "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session."
+          "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session.",
+          "To delete your account permanently, open Permanently delete your account, type DELETE and enter your current password. Export anything you want to keep first. If the operation is interrupted, try again after a new verification. Downloaded files and browser-only archives remain on your device."
         ]
       },
       "privacy": {
