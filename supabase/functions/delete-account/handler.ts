@@ -1,5 +1,11 @@
+export interface VerifiedIdentity {
+  owner: string;
+  sessionId: string;
+  methods: unknown;
+}
+
 export interface DeletionService {
-  authenticate(token: string): Promise<string | null>;
+  authenticate(token: string): Promise<VerifiedIdentity | null>;
   begin(owner: string): Promise<void>;
   paths(owner: string): Promise<string[]>;
   remove(paths: string[]): Promise<string[]>;
@@ -7,7 +13,9 @@ export interface DeletionService {
   finish(owner: string): Promise<boolean>;
 }
 
-export function deletionHandler(service: DeletionService, origins: ReadonlySet<string>) {
+const passwordWindowSeconds = 5 * 60;
+
+export function deletionHandler(service: DeletionService, origins: ReadonlySet<string>, now = Date.now) {
   return async (request: Request): Promise<Response> => {
     const origin = request.headers.get("origin");
     const headers = new Headers({ "Cache-Control": "no-store", Vary: "Origin" });
@@ -25,13 +33,25 @@ export function deletionHandler(service: DeletionService, origins: ReadonlySet<s
     const token = /^Bearer ([^\s]+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
     if (!token) return reply(401, "unauthorized");
     try {
-      const owner = await service.authenticate(token);
-      if (!owner || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(owner))
+      const identity = await service.authenticate(token);
+      if (!identity || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(identity.owner))
         return reply(401, "unauthorized");
+      const { owner } = identity;
 
       const body = await request.json().catch(() => null);
-      if (!body || body.confirm !== "delete-account" || Object.keys(body).length !== 1)
+      if (!body || body.confirm !== "delete-account" ||
+          Object.keys(body).some((key) => key !== "confirm" && key !== "proof"))
         return reply(400, "confirmation_required");
+
+      const proof = typeof body.proof === "string" && body.proof !== token
+        ? await service.authenticate(body.proof)
+        : null;
+      const seconds = Math.floor(now() / 1000);
+      if (!proof || proof.owner !== owner || proof.sessionId === identity.sessionId ||
+          !Array.isArray(proof.methods) || !proof.methods.some((method) =>
+            method?.method === "password" && Number.isSafeInteger(method.timestamp) &&
+            method.timestamp <= seconds && method.timestamp >= seconds - passwordWindowSeconds))
+        return reply(403, "reauth_required");
 
       await service.begin(owner);
       for (let attempt = 0; attempt < 3; attempt++) {
