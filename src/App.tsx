@@ -322,7 +322,7 @@ export default function App() {
           email={signedIn.user.email ?? ""} names={names}
           error={personalProfile.current?.error || auth.profileError}
           retry={auth.profileReady ? personalProfile.retry : auth.retryProfile}
-          saved={personalProfile.saved} onClose={closePanel} />
+          saved={personalProfile.saved} onClose={closePanel} onDeleted={() => void logout()} />
       )}
       {(!signedIn || publicPage) && <LegalLinks />}
     </>

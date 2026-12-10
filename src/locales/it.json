@@ -517,6 +517,16 @@
       "all": "Tutto lo storico"
     }
   },
+  "accountDeletion": {
+    "title": "Eliminazione definitiva dell’account",
+    "notice": "L’operazione è irreversibile. Elimina l’account, i dati attivi nel servizio e le fotografie cloud. Prima di procedere, usa Esporta i miei dati. Le copie già scaricate e i dati salvati solo nel browser restano sul dispositivo.",
+    "keyword": "ELIMINA",
+    "confirm": "Digita {{keyword}} per confermare",
+    "action": "Elimina il mio account",
+    "working": "Eliminazione in corso…",
+    "session": "Il server non ha confermato l’eliminazione e la sessione non è più valida. Se puoi ancora accedere, riprova. Per verificare l’esito puoi contattare l’assistenza.",
+    "retry": "Il server non ha confermato l’eliminazione completa. Riprova per riprendere la procedura. Se il problema persiste, contatta l’assistenza."
+  },
   "accountExport": {
     "action": "Esporta i miei dati",
     "description": "Scarica un file JSON con il profilo, i cataloghi, il Diario e le fotografie cloud. Il file contiene dati personali.",
@@ -577,7 +587,7 @@
       },
       {
         "title": "Accesso, rettifica ed eliminazione",
-        "text": "Per chiedere accesso, rettifica o eliminazione dei dati, scrivi all’indirizzo di contatto indicato sopra. Al momento manca un comando per eliminare l’account dall’app. La richiesta via email richiede una gestione amministrativa, la cui procedura deve ancora essere collaudata. L’invio della richiesta non avvia una cancellazione automatica."
+        "text": "Per chiedere accesso, rettifica o eliminazione dei dati, scrivi all’indirizzo di contatto indicato sopra. Puoi richiedere l’eliminazione definitiva anche dalla sezione Account dopo aver effettuato l’accesso. La richiesta via email richiede una gestione amministrativa, la cui procedura deve ancora essere collaudata. L’invio della richiesta non avvia una cancellazione automatica."
       },
       {
         "title": "Dati attivi, file, log e backup",

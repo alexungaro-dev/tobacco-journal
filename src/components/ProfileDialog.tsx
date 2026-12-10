@@ -4,8 +4,9 @@ import { supabase } from "../auth/client";
 import { normalizeName, saveProfile, type ProfileNames } from "../auth/profile";
 import { AccountDialog } from "./AccountDialog";
 import { AccountExport } from "./AccountExport";
+import { AccountDeletion } from "./AccountDeletion";
 
-export function ProfileDialog({ owner, email, names, error, retry, saved, onClose }: {
+export function ProfileDialog({ owner, email, names, error, retry, saved, onClose, onDeleted }: {
   owner: string;
   email: string;
   names?: ProfileNames;
@@ -13,13 +14,15 @@ export function ProfileDialog({ owner, email, names, error, retry, saved, onClos
   retry: () => void;
   saved: (owner: string, names: ProfileNames) => void;
   onClose: () => void;
+  onDeleted: () => void;
 }) {
   const { t } = useTranslation();
   const dirty = useRef(false);
   const saving = useRef(false);
+  const deleting = useRef(false);
 
   function close() {
-    if (!saving.current && (!dirty.current || window.confirm(t("profile.discard")))) onClose();
+    if (!saving.current && !deleting.current && (!dirty.current || window.confirm(t("profile.discard")))) onClose();
   }
 
   return (
@@ -38,6 +41,7 @@ export function ProfileDialog({ owner, email, names, error, retry, saved, onClos
       ) : <p role="status">{t("auth.loading")}</p>}
       <p className="accountnote">{t("auth.localNotice")}</p>
       <AccountExport owner={owner} />
+      <AccountDeletion owner={owner} deleting={deleting} onDeleted={onDeleted} />
     </AccountDialog>
   );
 }

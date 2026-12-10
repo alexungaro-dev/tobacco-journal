@@ -11,7 +11,7 @@ migrazione Supabase della Milestone 05. Le sezioni della Milestone 01 qui sotto 
 
 Milestone 01: React + TypeScript + Vite, CSS Dark Heritage e italiano/inglese con react-i18next. Nessun backend o servizio esterno richiesto.
 
-Da Account puoi scaricare l’[esportazione dei dati personali](docs/personal-data-export.md), incluse le fotografie cloud.
+Da Account puoi scaricare l’[esportazione dei dati personali](docs/personal-data-export.md), incluse le fotografie cloud. La [procedura di eliminazione definitiva](docs/account-deletion.md) descrive il flusso e il collaudo della Edge Function.
 
 ## Sviluppo e verifiche
 

@@ -1303,3 +1303,14 @@ footer.legal-links {
   outline: 2px solid #c2a473;
   outline-offset: 3px;
 }
+
+.account-deletion {
+  border-top: 1px solid #55433c;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+}
+
+.account-deletion summary {
+  color: #e4a9a1;
+  cursor: pointer;
+}

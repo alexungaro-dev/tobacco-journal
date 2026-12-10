@@ -76,3 +76,75 @@ post 'token?grant_type=password' '{"email":"existing@example.com","password":"Is
 actual=$(sql -Atc "select count(*), count(*) filter (where email = 'adult@example.com' and raw_user_meta_data->>'given_name' = 'Éléonore') from auth.users")
 test "$actual" = '2|1'
 echo 'PASS: actual Supabase Auth HTTP signup, hook activation, denied inserts and existing-user login'
+
+# Exercise JWT verification and the hard-delete transaction against the actual
+# local GoTrue schema. The Storage schema below remains a disposable stub.
+issue_jwt() {
+  post 'token?grant_type=password' "{\"email\":\"$1@example.com\",\"password\":\"Isolated-Test-Only-Password!42\"}" 2>/dev/null |
+    node -e 'process.stdin.on("data", chunk => chunks.push(chunk)); const chunks = []; process.stdin.on("end", () => { const {access_token} = JSON.parse(Buffer.concat(chunks)); if (!access_token) process.exit(1); process.stdout.write(access_token); });'
+}
+auth_user() {
+  docker exec "$auth" wget -Y off -T 5 -SO- --header "Authorization: Bearer $1" "http://127.0.0.1:9999/user"
+}
+expect_unauthorized() {
+  local response
+  if response=$("$@" 2>&1) || ! [[ "$response" =~ (401\ Unauthorized|403\ Forbidden) ]]; then
+    echo 'Expected Auth to reject the request' >&2
+    exit 1
+  fi
+}
+existing_jwt=$(issue_jwt existing)
+adult_jwt=$(issue_jwt adult)
+auth_user "$existing_jwt" >/dev/null 2>&1
+auth_user "$adult_jwt" >/dev/null 2>&1
+expect_unauthorized auth_user ''
+expect_unauthorized auth_user "${adult_jwt%.*}.invalid"
+expired_jwt=$(printf '%s' "$adult_jwt" | node --input-type=module -e '
+  import { readFileSync } from "node:fs";
+  import { createHmac } from "node:crypto";
+  const [header, payload] = readFileSync(0, "utf8").split(".");
+  const claims = { ...JSON.parse(Buffer.from(payload, "base64url")), exp: 1 };
+  const message = header + "." + Buffer.from(JSON.stringify(claims)).toString("base64url");
+  process.stdout.write(message + "." + createHmac("sha256", "local-test-only-not-a-real-secret-0000").update(message).digest("base64url"));
+')
+expect_unauthorized auth_user "$expired_jwt"
+echo 'PASS: actual Auth rejects missing, expired and invalid JWTs'
+
+sql <<'SQL'
+create role service_role nologin;
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+SQL
+sed -n '/^create schema storage;/,$p' supabase/tests/local-bootstrap.sql | sql
+sql -c 'alter table storage.objects add column owner_id text'
+for migration in 20261116160000_supabase_foundation 20261118170000_smoking_journal \
+  20261118180000_stock_alerts 20261203120000_profile_names 20261210163000_account_deletion; do
+  sql < "supabase/migrations/$migration.sql"
+done
+sql <<'SQL'
+insert into public.profiles(id) select id from auth.users;
+insert into public.pipes(user_id,id,brand,model)
+  select id,'synthetic','Test','Pipe' from public.profiles;
+do $$
+declare target uuid;
+begin
+  select id into strict target from auth.users where email='adult@example.com';
+  perform public.tj_begin_account_deletion(target);
+  if not public.tj_finish_account_deletion(target) then raise exception 'Deletion incomplete'; end if;
+  if exists (select 1 from auth.users where id=target)
+     or exists (select 1 from auth.identities where user_id=target)
+     or exists (select 1 from auth.sessions where user_id=target)
+     or exists (select 1 from auth.refresh_tokens where user_id=target::text)
+     or exists (select 1 from public.profiles where id=target)
+     or exists (select 1 from public.pipes where user_id=target) then
+    raise exception 'Deleted account still has active data';
+  end if;
+  if not exists (
+    select 1 from auth.users u join public.pipes p on p.user_id=u.id where u.email='existing@example.com'
+  ) then raise exception 'Other account was affected'; end if;
+end $$;
+SQL
+expect_unauthorized auth_user "$adult_jwt"
+auth_user "$existing_jwt" >/dev/null 2>&1
+echo 'PASS: actual Auth identity and sessions deleted, second account remains authenticated'
