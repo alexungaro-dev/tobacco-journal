@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "../auth/client";
 import { normalizeName, saveProfile, type ProfileNames } from "../auth/profile";
 import { AccountDialog } from "./AccountDialog";
+import { AccountExport } from "./AccountExport";
 
 export function ProfileDialog({ owner, email, names, error, retry, saved, onClose }: {
   owner: string;
@@ -36,6 +37,7 @@ export function ProfileDialog({ owner, email, names, error, retry, saved, onClos
         </>
       ) : <p role="status">{t("auth.loading")}</p>}
       <p className="accountnote">{t("auth.localNotice")}</p>
+      <AccountExport owner={owner} />
     </AccountDialog>
   );
 }

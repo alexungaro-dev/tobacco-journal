@@ -517,6 +517,14 @@
       "all": "All history"
     }
   },
+  "accountExport": {
+    "action": "Export my data",
+    "description": "Download a JSON file with your profile, catalogues, journal and cloud photographs. The file contains personal data.",
+    "working": "Preparing your backup…",
+    "session": "Your session is no longer valid. Sign in again to export your data.",
+    "failed": "Backup not downloaded. Some data or photographs could not be retrieved or verified. Try again.",
+    "tooLarge": "Backup not downloaded. The file exceeds the 64 MiB browser export limit."
+  },
   "profile": {
     "given": "First name",
     "family": "Last name",
