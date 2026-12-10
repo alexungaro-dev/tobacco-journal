@@ -517,6 +517,14 @@
       "all": "Tutto lo storico"
     }
   },
+  "accountExport": {
+    "action": "Esporta i miei dati",
+    "description": "Scarica un file JSON con il profilo, i cataloghi, il Diario e le fotografie cloud. Il file contiene dati personali.",
+    "working": "Preparazione del backup in corso…",
+    "session": "La sessione non è più valida. Accedi di nuovo per esportare i dati.",
+    "failed": "Backup non scaricato. Impossibile recuperare o verificare tutti i dati e le fotografie. Riprova.",
+    "tooLarge": "Backup non scaricato. Il file supera il limite di 64 MiB per l’esportazione dal browser."
+  },
   "profile": {
     "given": "Nome",
     "family": "Cognome",

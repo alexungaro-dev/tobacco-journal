@@ -11,6 +11,8 @@ migrazione Supabase della Milestone 05. Le sezioni della Milestone 01 qui sotto 
 
 Milestone 01: React + TypeScript + Vite, CSS Dark Heritage e italiano/inglese con react-i18next. Nessun backend o servizio esterno richiesto.
 
+Da Account puoi scaricare l’[esportazione dei dati personali](docs/personal-data-export.md), incluse le fotografie cloud.
+
 ## Sviluppo e verifiche
 
 Usare Node.js 22.12+ (oppure 24 LTS) e npm, nel checkout esistente:
