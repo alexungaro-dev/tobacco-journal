@@ -25,10 +25,19 @@ Deno.serve(deletionHandler({
     // Auth validates the JWT and resolves a current Auth user. Never decode
     // untrusted claims or let the caller set the service client's identity.
     const { data, error } = await admin.auth.getUser(token);
-    if (!error) return data.user?.id ?? null;
-    if (error.status === 401 || error.status === 403 || error.status === 400 || error.status === 404)
+    if (error) {
+      if (error.status === 401 || error.status === 403 || error.status === 400 || error.status === 404)
+        return null;
+      throw error;
+    }
+    if (!data.user) return null;
+    const { data: verified, error: claimsError } = await admin.auth.getClaims(token);
+    if (claimsError && (claimsError.status ?? 0) >= 500) throw claimsError;
+    const claims = verified?.claims;
+    if (!claims || claims.sub !== data.user.id ||
+        typeof claims.session_id !== "string" || !claims.session_id)
       return null;
-    throw error;
+    return { owner: data.user.id, sessionId: claims.session_id, methods: claims.amr };
   },
   async begin(target) {
     await rpc("tj_begin_account_deletion", { target });

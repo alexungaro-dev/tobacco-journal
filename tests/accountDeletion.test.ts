@@ -11,10 +11,14 @@ const other = b + "/pipe-photos/photo";
 const origin = "https://tobacodex.example.test";
 const fixtureKey = "synthetic-tests-only";
 const sign = (message: string, key: string) => createHmac("sha256", key).update(message).digest();
-function jwt(sub: string, exp = 2_000, key = fixtureKey) {
+function jwt(sub: string, exp = 2_000, key = fixtureKey, sessionId = "ordinary", methods: unknown[] = []) {
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const content = part({ alg: "HS256" }) + "." + part({ sub, exp });
+  const content = part({ alg: "HS256" }) + "." + part({ sub, exp, sessionId, methods, iat: 999 });
   return content + "." + sign(content, key).toString("base64url");
+}
+
+function proofFor(owner: string, timestamp = 999, sessionId = "proof") {
+  return jwt(owner, 2_000, fixtureKey, sessionId, [{ method: "password", timestamp }]);
 }
 
 function fixture() {
@@ -35,8 +39,8 @@ function fixture() {
       const expected = sign(header + "." + payload, fixtureKey);
       const actual = Buffer.from(signature, "base64url");
       if (actual.length !== expected.length || !timingSafeEqual(expected, actual)) return null;
-      const { sub, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-      return exp > 1_000 && accounts.has(sub) ? sub : null;
+      const { sub, exp, sessionId, methods } = JSON.parse(Buffer.from(payload, "base64url").toString());
+      return exp > 1_000 && accounts.has(sub) ? { owner: sub, sessionId, methods } : null;
     },
     async begin(owner) {
       if (!pending.has(owner)) pending.set(owner, []);
@@ -65,8 +69,8 @@ function fixture() {
       return true;
     },
   };
-  const handler = deletionHandler(worker, new Set([origin]));
-  const invoke = (token?: string, body: unknown = { confirm: "delete-account" }, source = origin) =>
+  const handler = deletionHandler(worker, new Set([origin]), () => 1_000_000);
+  const invoke = (token?: string, body: unknown = { confirm: "delete-account", proof: proofFor(a) }, source = origin) =>
     handler(new Request(origin + "/delete-account", {
       method: "POST",
       headers: { Origin: source, ...(token ? { Authorization: "Bearer " + token } : {}) },
@@ -94,6 +98,29 @@ test("rejects foreign origin, absent confirmation and IDs supplied by another ac
   equal((await f.invoke(jwt(b), { confirm: "delete-account", userId: a })).status, 400);
   equal(f.pending.size, 0);
   deepEqual([...f.accounts], [a, b]);
+});
+
+test("requires a fresh verified password proof for the same owner in a separate session", async () => {
+  const f = fixture();
+  for (const proof of [
+    undefined,
+    jwt(a),
+    proofFor(a, 699), // New iat in the JWT does not refresh the password authentication.
+    proofFor(a, 1_001),
+    proofFor(a, 999, "ordinary"),
+    proofFor(b),
+    jwt(a, 999, fixtureKey, "proof", [{ method: "password", timestamp: 999 }]),
+    jwt(a, 2_000, "wrong-key", "proof", [{ method: "password", timestamp: 999 }]),
+    jwt(a, 2_000, fixtureKey, "proof", [{ method: "otp", timestamp: 999 }]),
+    jwt(a, 2_000, fixtureKey, "proof", ["password"]),
+  ]) {
+    const response = await f.invoke(jwt(a), { confirm: "delete-account", proof });
+    equal(response.status, 403);
+    deepEqual(await response.json(), { status: "reauth_required" });
+  }
+  equal(f.pending.size, 0);
+  deepEqual([...f.accounts], [a, b]);
+  deepEqual([...f.objects], [first, orphan, other]);
 });
 
 test("deletes only the verified account, including nested orphans, and rejects subsequent expired identity", async () => {

@@ -95,6 +95,26 @@ expect_unauthorized() {
 }
 existing_jwt=$(issue_jwt existing)
 adult_jwt=$(issue_jwt adult)
+proof_session=$(post 'token?grant_type=password' '{"email":"adult@example.com","password":"Isolated-Test-Only-Password!42"}' 2>/dev/null)
+proof_refresh=$(printf '%s' "$proof_session" | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).refresh_token')
+refreshed_proof=$(post 'token?grant_type=refresh_token' "{\"refresh_token\":\"$proof_refresh\"}" 2>/dev/null)
+printf '%s\n' "$adult_jwt" "$proof_session" "$refreshed_proof" | node --input-type=module -e '
+  import assert from "node:assert/strict";
+  import { readFileSync } from "node:fs";
+  const [mainToken, proofSession, refreshedSession] = readFileSync(0, "utf8").trim().split("\n");
+  const claims = (token) => JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+  const main = claims(mainToken);
+  const proof = claims(JSON.parse(proofSession).access_token);
+  const refreshed = claims(JSON.parse(refreshedSession).access_token);
+  assert.equal(main.sub, proof.sub);
+  assert.ok(main.session_id && proof.session_id);
+  assert.notEqual(main.session_id, proof.session_id);
+  const passwordTime = (identity) => identity.amr.find(({ method }) => method === "password").timestamp;
+  assert.ok(Math.abs(Date.now() / 1000 - passwordTime(proof)) < 60);
+  assert.equal(refreshed.session_id, proof.session_id);
+  assert.equal(passwordTime(refreshed), passwordTime(proof));
+'
+echo 'PASS: actual Auth emits distinct password sessions and refresh preserves the password timestamp'
 auth_user "$existing_jwt" >/dev/null 2>&1
 auth_user "$adult_jwt" >/dev/null 2>&1
 expect_unauthorized auth_user ''
