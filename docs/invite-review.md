@@ -4,6 +4,22 @@
 
 ## Italiano
 
+### Collaudo finale riferito dal gestore su a06febb
+
+Nello staging il gestore ha verificato il nuovo template su Gmail, SPF, DKIM
+e DMARC tutti PASS, riapertura nella stessa scheda, attivazione con e senza
+nome e cognome, recupero password e collegamento permanente al login.
+
+Durante un accesso si è verificato un errore temporaneo di inizializzazione
+del profilo mentre un altro account risultava connesso. Dopo logout e nuovo
+accesso non si è ripresentato. La causa non è stata accertata. La concomitanza
+non dimostra un nesso causale. Se ricapita, annotare ambiente, ora e sequenza
+dei passaggi senza dati personali o credenziali.
+
+Restano aperti il collaudo della scadenza naturale e il rischio di recapito
+nello spam, accettato per la Private Beta. Il collaudo precede l’estensione
+dello strumento da Terminale alla produzione.
+
 ### Collaudo riferito dal gestore su dc126ab
 
 Superati nello staging invio amministrativo, consegna, blocco delle registrazioni,
@@ -54,8 +70,8 @@ Netlify o Gmail. Non cancellare altri utenti per riprodurre l’episodio.
 Due destinatari Gmail distinti hanno trovato il messaggio nello spam. Dopo
 “Non spam” un invio successivo a uno dei due è arrivato in posta in arrivo.
 È compatibile con un filtro personalizzato. Non prova un miglioramento
-generale della reputazione. Senza intestazioni originali non conosciamo gli
-esiti di autenticazione, il mittente effettivo o la causa del filtro.
+generale della reputazione. Il successivo collaudo su a06febb ha dato PASS
+per SPF, DKIM e DMARC. La causa del filtro resta sconosciuta.
 
 1. In Gmail sul web aprire **Altro → Mostra originale** per un messaggio
    nello spam e uno consegnato. Leggere localmente Authentication-Results
@@ -95,6 +111,13 @@ esiti di autenticazione, il mittente effettivo o la causa del filtro.
   pagina aperta da quel pulsante. Provare rete assente con dati sintetici.
 
 ## English
+
+On a06febb the operator confirmed Gmail rendering, SPF/DKIM/DMARC PASS,
+same-tab reopening, activation with and without names, password recovery and
+the permanent login link in staging. A transient profile initialization error
+occurred while another account was connected. It did not recur after signing
+out and in again. The cause is unknown. Spam placement remains an accepted
+Private Beta limitation. This test predates the production CLI extension.
 
 The operator verified administrative invitations and delivery on staging at
 dc126ab, disabled public signup, the age hook, form checks, activation, first

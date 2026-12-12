@@ -1,8 +1,8 @@
 # M09.3c · Invito di prova da macOS
 
-Il comando crea un invito reale solo sul progetto Supabase di staging
+Il comando invite-staging.ts crea un invito reale solo sul progetto Supabase di staging
 `vctbkzcfywcumdiugkpj`. Non legge file .env e non accetta un altro progetto.
-Lo strumento macOS della prima fase resta invariato. La seconda fase verifica
+È ora necessaria l’associazione locale della chiave. La seconda fase verifica
 anche l’attivazione e il primo login. Le operazioni seguenti spettano al gestore
 e riguardano esclusivamente lo staging.
 
@@ -65,7 +65,8 @@ all’invio del modulo valido. Non usare `{{ .ConfirmationURL }}` in questo temp
    node --import tsx --test tests/invite.test.ts
    ```
 
-3. Avvia il comando senza argomenti, senza debug e senza registrare la sessione.
+3. Prima del primo uso esegui [l’associazione di staging](invite-release.md)
+   con `node --import tsx scripts/invite-staging.ts --bind`. Poi avvia il comando senza argomenti, senza debug e senza registrare la sessione.
 
    ```sh
    node --import tsx scripts/invite-staging.ts

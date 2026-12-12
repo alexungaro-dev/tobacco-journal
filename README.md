@@ -97,3 +97,5 @@ Le variabili `VITE_*` sono pubbliche: non inserirvi chiavi amministrative o segr
 ## M09.3c · Collaudo amministrativo
 
 [Invito da macOS nel solo staging](docs/invite-staging.md)
+
+[Terminale, associazione delle chiavi e checklist di rilascio e rollback](docs/invite-release.md)
