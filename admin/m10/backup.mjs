@@ -1,3 +1,4 @@
+import { encode, encrypt, verify, checksum } from "./archive.mjs";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,23 +6,12 @@ import {
   mkdirSync,
   realpathSync,
   lstatSync,
-  readFileSync,
   writeFileSync,
   mkdtempSync,
   rmSync,
   linkSync,
-  statSync,
 } from "node:fs";
-import {
-  BackupFailure,
-  refs,
-  run,
-  check,
-  database,
-  collect,
-  verify,
-  sha,
-} from "./core.mjs";
+import { BackupFailure, refs, run, check, database } from "./core.mjs";
 
 process.umask(0o077);
 const repo = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
@@ -41,20 +31,16 @@ function prompt(label) {
   check(input && !/[\r\n]/.test(input), "input");
   return input;
 }
-function decrypt(file) {
-  check(statSync(file).size < 70 * 1024 * 1024);
-  return verify(JSON.parse(run("age", ["-d", file], undefined, {}, true)));
-}
-function report(a, file) {
+async function report(m, file) {
   console.log(
-    a.manifest.utc,
-    a.manifest.source,
-    a.manifest.revision,
-    a.info.counts,
+    m.utc,
+    m.source,
+    m.revision,
+    m.records,
     "foto",
-    a.photos.length,
+    m.photoCount,
     "SHA256 age",
-    sha(readFileSync(file)),
+    await checksum(file),
   );
 }
 async function main(args) {
@@ -69,31 +55,19 @@ async function main(args) {
   if (args.length === 2 && ["verify", "extract"].includes(args[0])) {
     const file = realpathSync(args[1]);
     outside(file);
-    const a = decrypt(file);
+    let base;
     if (args[0] === "extract") {
-      const base = realpathSync(process.cwd());
+      base = realpathSync(process.cwd());
       outside(base);
       check(
         prompt(
           "Estrazione in chiaro nella directory corrente. Digitare ESTRAGGO",
         ) === "ESTRAGGO",
       );
-      const dir = mkdtempSync(join(base, "review-"));
-      try {
-        const save = (name, bytes) =>
-          writeFileSync(join(dir, name), bytes, { flag: "wx" });
-        save("schema.sql", a.schema);
-        save("data.sql", a.data);
-        save("inventory.json", JSON.stringify(a.info));
-        save("manifest.json", JSON.stringify(a.manifest));
-        a.photos.forEach((v, i) => save(i + ".bin", Buffer.from(v, "base64")));
-        console.log(dir);
-      } catch (e) {
-        rmSync(dir, { recursive: true });
-        throw e;
-      }
     }
-    return report(a, file);
+    const { manifest, dir } = await verify(file, base);
+    if (dir) console.log(dir);
+    return report(manifest, file);
   }
   check(
     !args.length || (args.length === 1 && args[0] === "--production"),
@@ -166,9 +140,9 @@ async function main(args) {
       PGSSLROOTCERT: ca,
       PGCONNECT_TIMEOUT: "12",
       PGOPTIONS:
-        "-c default_transaction_read_only=on -c statement_timeout=60000 -c row_security=off",
+        "-c default_transaction_read_only=on -c statement_timeout=1800000 -c row_security=off",
     });
-    const a = await collect(source, revision, snapshot, async (m) => {
+    const stream = encode(source, revision, snapshot, async (m) => {
       const path = m.object_path.split("/").map(encodeURIComponent).join("/");
       const res = await fetch(
         "https://" +
@@ -189,29 +163,23 @@ async function main(args) {
           res.headers.get("content-type")?.split(";")[0] === m.mime_type,
         "GET foto",
       );
-      const chunks = [];
-      let n = 0;
-      for await (const chunk of res.body) {
-        n += chunk.length;
-        check(n <= m.size_bytes, "foto oltre limite");
-        chunks.push(chunk);
-      }
-      return Buffer.concat(chunks);
+      return res.body;
     });
-    rmSync(pass);
     const partial = join(temp, "archive.age");
     console.error(
       "Scegli una passphrase age robusta e conservala separatamente. Ripetila per la verifica.",
     );
-    run("age", ["-p", "-o", partial], JSON.stringify(a), {}, true);
-    check(JSON.stringify(decrypt(partial)) === JSON.stringify(a));
+    await encrypt(partial, stream);
+    rmSync(pass);
+    const { manifest } = await verify(partial);
+    check(manifest.source === source && manifest.revision === revision);
     const file = join(
       dir,
-      source + "-" + a.manifest.utc.replaceAll(":", "-") + ".v1.age",
+      source + "-" + manifest.utc.replaceAll(":", "-") + ".v2.age",
     );
     linkSync(partial, file);
     console.log("Verificato", file);
-    report(a, file);
+    await report(manifest, file);
   } finally {
     for (const signal of signals) process.off(signal, interrupt);
     cleanup();

@@ -13,8 +13,6 @@ select json_build_object(
  'triggers', (select json_agg(pg_get_triggerdef(t.oid) order by t.oid)
    from pg_trigger t where not t.tgisinternal and t.tgrelid in ('storage.objects'::regclass,'auth.users'::regclass)),
  'bucket', (select row_to_json(b) from storage.buckets b where id='journal-photos'),
- 'objects', coalesce((select json_agg(o order by name) from storage.objects o where bucket_id='journal-photos'),'[]'),
- 'media', coalesce((select json_agg(m order by object_path) from public.media m),'[]'),
  'counts', (select json_object_agg(name, n order by name) from (
    /* counts */
  ) counts)

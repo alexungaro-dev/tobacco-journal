@@ -1,0 +1,30 @@
+# Cancellazioni successive al backup · proposta da approvare
+
+**Stato** — Solo analisi. Nessuna migrazione, funzione, modifica ai progetti o automatismo introdotto. Fino a una decisione rimane obbligatoria la quarantena se manca una prova aggiornata delle cancellazioni.
+
+## Problema e scelta consigliata
+
+`tj_begin_account_deletion` blocca le scritture e `tj_account_deletion_paths` conserva il lotto da confermare. `tj_finish_account_deletion` elimina definitivamente l'utente. Il vincolo ON DELETE CASCADE fa sparire anche la riga in tj_private.account_deletions. Il dump di lunedì non può distinguere un account attivo da uno cancellato martedì. Confrontare due liste di utenti perde le richieste pendenti e gli eventi successivi all'ultima lista.
+
+Propongo un registro privato di esclusione per ambiente e copie indipendenti cifrate sul Mac e sul secondo supporto. Una richiesta autenticata e accettata deve impedire il ripristino già prima della conferma finale. Un export periodico lascia una finestra di perdita. Se manca la fonte primaria e non si può dimostrare la copertura fino all'incidente, **nessun vecchio account torna accessibile**. La beta può ripartire vuota dopo una decisione esplicita, senza reimportare i dati incerti.
+
+## Dati strettamente necessari
+
+- Una riga per richiesta con identificativo casuale di operazione, numero progressivo, versione della chiave, pseudonimo, fase (accettata o completata) e data UTC. Per le transizioni usare eventi aggiuntivi, senza riscrivere la storia. Nessun indirizzo email, UUID in chiaro, nome, IP, dichiarazione di età, foto, percorso, password, JWT o motivazione nel registro o nei log.
+- Pseudonimo calcolato con HMAC-SHA-256 tramite Web Crypto su una codifica canonica versionata di scopo, project ref e UUID minuscolo. Chiavi casuali distinte per ambiente, custodite separatamente dai backup in un gestore locale e in copia offline protetta. Se autorizzato, solo il servizio di cancellazione riceverebbe il segreto del proprio ambiente. Conservare le versioni necessarie finché esistono copie interessate. Chiave persa o rotazione incompleta bloccano la riconciliazione.
+- Lo pseudonimo resta un dato personale collegabile da chi detiene la chiave. Limitare accessi e durata. Nessuna FK verso Auth, nessuna lettura da anon o authenticated, nessun accesso diretto dal browser. Separare i privilegi di append, consultazione amministrativa e gestione della conservazione.
+
+## Scrittura e resilienza proposte
+
+1. Dopo la verifica di identità e prova recente nella Edge Function, ricavare lo pseudonimo dall'utente verificato, mai da un ID fornito dal client. Nella stessa transazione del blocco scritture registrare l'accettazione. Prima di toccare Storage esigere il commit. Errori di chiave o registro devono impedire una falsa conferma, consentire un nuovo tentativo e richiedere gestione tempestiva della richiesta. Nessuna dipendenza da un Mac acceso per poter cancellare.
+2. Nella stessa transazione della rimozione definitiva aggiungere il completamento, senza perdere l'accettazione. Dare idempotenza ai retry con vincoli univoci per operazione e fase e serializzare la progressione con una riga contatore transazionale. Una sequence da sola può saltare numeri o riordinare i commit. Negare percorsi alternativi di cancellazione non registrata e definire una procedura equivalente per interventi amministrativi. Una cancellazione non tracciata rende incerta la copertura.
+3. Esportare dal Mac un registro separato cifrato age dopo ogni evento noto, prima e dopo ciascun backup e almeno giornalmente. Conservare su due supporti il numero massimo verificato, data, digest e collegamento al digest precedente. Autenticare i checkpoint con una chiave amministrativa indipendente. Verificare continuità, ambiente, duplicati e rollback. Un digest locale non dimostra l'assenza di eventi successivi. La seconda copia sullo stesso progetto non costituisce una fonte indipendente.
+4. In caso di ripristino con sorgente disponibile sospendere l'apertura del servizio, acquisire una lettura autorevole finale e riconciliare il progressivo subito prima della riattivazione. Se il progetto è perso, un registro offline anteriore all'incidente non basta. Per garantire zero perdita degli eventi anche con distruzione del progetto servirebbe una conferma sincrona da un sistema indipendente durevole e sempre disponibile. Non è garantibile con il solo progetto Free e un Mac intermittente. Non usare staging come replica di produzione.
+5. Confrontare in quarantena gli HMAC di ciascun UUID ripristinato con **tutte** le richieste conservate, incluse quelle pendenti e contemporanee al dump. Escludere gli account corrispondenti prima degli upload. Riconciliare i lotti in sospeso senza simulare conferme. Verificare assenza da Auth, tabelle correlate, ricevute, Storage e copie di lavoro. Conservare solo un verbale aggregato. Mai riaprire automaticamente.
+6. Eliminare manualmente gli pseudonimi solo dopo verifica documentata della scadenza o distruzione di **ogni** copia capace di reintrodurre quei dati, incluse copie pre-release, offline e laboratori. Non usare quattro settimane come scadenza cieca. Definire una durata anche per le copie straordinarie e rinnovare il checkpoint dopo la potatura. Riesaminare necessità e base giuridica prima della beta.
+
+## Decisioni e prove richieste
+
+Approvare separatamente il modello di quarantena, la custodia delle chiavi, la frequenza e il responsabile delle copie, la durata e il comportamento in caso di perdita totale. Il futuro schema dovrà essere gestito separatamente dallo strumento M10, che oggi rifiuta tabelle applicative inattese. Non ripristinare mai il registro vecchio sopra quello corrente.
+
+Collaudo proposto con dati sintetici e due ambienti distinti. Simulare crash dopo accettazione, timeout Storage, ritentativi concorrenti, completamento e cascata, richiesta durante il backup, chiave ruotata o assente, checkpoint obsoleto, riga mancante, bypass amministrativo e perdita completa del progetto. Ogni lacuna deve impedire la riapertura, ogni utente escluso deve risultare assente e l'utente di controllo deve rimanere integro.

@@ -27,11 +27,12 @@ age --version
 pg_dump --version
 psql --version
 git status --short
-node --test admin/m10/recovery.test.mjs
+node --test admin/m10/*.test.mjs
+M10_FULL=1 node --max-old-space-size=80 --test admin/m10/streaming.test.mjs
 M10_INTERACTIVE=1 node admin/m10/recovery.test.mjs
 ```
 
-3. Nella prova interattiva scegliere una passphrase di prova non vuota, confermarla e reinserirla per verifica ed estrazione. Alla richiesta digitare ESTRAGGO. La copia sintetica marcata staging con revisione fittizia resta nella directory usa e getta. Attendere un test riuscito. Il test inizializza PostgreSQL su socket privato senza TCP, applica tutte le migrazioni sopra contratti Auth/Storage minimi e usa due UUID. Verifica confronto dei dump, contenuto COPY, cifratura, corruzione, foto mancante, orfana, troncata, proprietario errato, variazione della sorgente, RLS su catalogo e foto, blocco e conclusione della cancellazione. Il file PNG recuperato deve coincidere byte per byte.
+3. Nella prova interattiva scegliere una passphrase di prova non vuota, confermarla e reinserirla per verifica ed estrazione. Alla richiesta digitare ESTRAGGO. La copia sintetica marcata staging con revisione fittizia resta nella directory usa e getta. Attendere il completamento senza errori. La prova M10_FULL scrive circa 3 GiB temporanei sul volume di /tmp. Riservare almeno 4 GiB liberi prima di avviarla. Il test inizializza PostgreSQL su socket privato senza TCP, applica tutte le migrazioni sopra contratti Auth/Storage minimi e usa due UUID. Verifica confronto dei dump, contenuto COPY, cifratura, corruzione, foto mancante, orfana, troncata, proprietario errato, variazione della sorgente, RLS su catalogo e foto, blocco e conclusione della cancellazione. Il file PNG recuperato deve coincidere byte per byte.
 4. Per un login reale locale usare un motore Docker locale gratuito, ad esempio Colima con Docker CLI. Controllare che il contesto sia locale. Servono Internet solo per scaricare le immagini fissate per digest e spazio per i container temporanei.
 
 ```sh
@@ -58,34 +59,42 @@ node admin/m10/backup.mjs
 
 Solo per un'operazione di produzione autorizzata separatamente, usare `node admin/m10/backup.mjs --production` e digitare esattamente `PRODUZIONE fyeoqprbwhtaqrjlszgf` al prompt iniziale. Non ci sono parametri per URL, password o destinazioni di restore.
 
-La directory privata ~/Tobacodex-Backups deve essere locale, non sincronizzata, esclusa da indicizzazione e copie generiche. Il programma usa una sottodirectory .partial- casuale 0700 e un pgpass temporaneo 0600 per libpq. Rimuove pgpass prima di cifrare e pulisce all'uscita normale, sugli errori gestiti e sui segnali comuni. Dopo crash, SIGKILL o perdita di alimentazione controllare subito eventuali residui privati, rimuoverli in sicurezza e ruotare le credenziali se esposte. Non copiare mai l'intera directory durante un'esecuzione.
+La directory privata ~/Tobacodex-Backups deve essere locale, non sincronizzata, esclusa da indicizzazione e copie generiche. Il programma usa una sottodirectory .partial- casuale 0700 e un pgpass temporaneo 0600 per libpq. Rimuove pgpass alla fine della scrittura cifrata, prima della verifica e pulisce all'uscita normale, sugli errori gestiti e sui segnali comuni. Dopo crash, SIGKILL o perdita di alimentazione controllare subito eventuali residui privati, rimuoverli in sicurezza e ruotare le credenziali se esposte. Non copiare mai l'intera directory durante un'esecuzione.
 
-Attendere **Verificato**, codice 0 e conteggi plausibili. Solo dopo decifratura, verifica e confronto integrale appare il file finale ambiente-UTC.v1.age, tramite hard link senza sovrascrittura. In caso di errore conservare l'ultima copia valida. Controllare tool, rete, CA, privilegi, versione, spazio, inventario e attività concorrente. Non correggere automaticamente righe o file orfani. Una cancellazione in corso con foto già rimosse può bloccare la copia finché non è completata.
+Attendere **Verificato**, codice 0 e conteggi plausibili. Solo dopo decifratura, verifica e confronto integrale appare il file finale ambiente-UTC.v2.age, tramite hard link senza sovrascrittura. In caso di errore conservare l'ultima copia valida. Controllare tool, rete, CA, privilegi, versione, spazio, inventario e attività concorrente. Non correggere automaticamente righe o file orfani. Una cancellazione in corso con foto già rimosse può bloccare la copia finché non è completata.
 
 ```sh
-node admin/m10/backup.mjs verify "$HOME/Tobacodex-Backups/NOME.v1.age"
-shasum -a 256 "$HOME/Tobacodex-Backups/NOME.v1.age"
+node admin/m10/backup.mjs verify "$HOME/Tobacodex-Backups/NOME.v2.age"
+shasum -a 256 "$HOME/Tobacodex-Backups/NOME.v2.age"
 ```
 
 Ripetere ogni settimana e prima di release importanti. Conservare le ultime quattro settimanali, valutare separatamente le copie pre-release e registrare scadenze. Nessuna cancellazione automatica. Copiare il solo file cifrato su supporto separato offline. Verificarlo nuovamente e confrontare SHA-256 con quello registrato separatamente nella scheda privata del backup insieme a data, ambiente, conteggi, revisione e operatore. Il checksum da solo non autentica la provenienza. Riesaminare manualmente tutte le copie alla scadenza, anche quelle offline.
 
-## Contenuto e limiti del formato 1
+## Contenuto e limiti del formato 2
 
-age cifra e autentica un documento JSON. La verifica offline non contatta il progetto. L'estrazione produce i seguenti file.
+age cifra e autentica un flusso di blocchi binari. Ogni blocco contiene un tipo ASCII, una lunghezza uint32 big-endian e i byte del contenuto. Ordine obbligatorio per la versione 2: inventario I, schema S, dati D, zero o più sequenze di metadati P, blocchi binari B e ricevuta F, infine un solo manifest M. Nessuna codifica Base64 delle foto. La verifica offline non contatta il progetto. La v2 rifiuta il prototipo JSON v1. Per eventuali copie di prova v1 usare separatamente il verificatore del commit 52ca342 in quarantena, senza sostituire gli originali. L'estrazione produce i seguenti file.
 
 | Elemento | Copertura |
 |---|---|
-| manifest.json | Formato, sorgente, ref, UTC di inizio, commit, record per tabella, numero foto, SHA-256 di schema, dati, inventario JSON serializzato e di ciascun originale con relativo percorso |
+| manifest.json | Formato, sorgente, ref, UTC di inizio, commit, record per tabella, numero foto, SHA-256 di schema, dati, inventario e dei due indici NDJSON completi, inclusi i terminatori LF |
 | schema.sql | DDL pg_dump degli schemi public e tj_private, proprietari, ACL, policy, trigger, funzioni di inventario, registrazione, hook 18+ e cancellazione |
 | data.sql | COPY di auth.users e auth.identities, profiles, pipes, tobaccos, cigars, smoking_sessions, smoking_session_receipts, media e tj_private.account_deletions con awaiting_storage |
-| inventory.json | Versione server, estensioni, ruoli visibili tramite pg_roles, appartenenze, policy, trigger su auth.users e storage.objects, bucket journal-photos, righe Storage, associazioni media e conteggi |
-| 0.bin, 1.bin, … | Originali in ordine manifest.files, senza interpretare i percorsi remoti come nomi locali |
+| inventory.json | Versione server, estensioni, ruoli visibili tramite pg_roles, appartenenze, policy, trigger su auth.users e storage.objects, bucket journal-photos e conteggi |
+| links.ndjson | Una coppia media e oggetto Storage per riga in ordine di percorso, con proprietario e riferimenti alle entità |
+| files.ndjson | Una ricevuta per foto con indice da zero, percorso, numero di byte e SHA-256 |
+| 0.bin, 1.bin, … | Originali in ordine files.ndjson, senza interpretare i percorsi remoti come nomi locali |
 
 La dichiarazione 18+ è in raw_user_meta_data se presente. Non inventare attestazioni per account storici. Gli hash encrypted_password sono dati sensibili. Anche token transitori possono essere presenti nelle colonne di auth.users. Esclusi sessioni, refresh token, MFA, audit, flussi OAuth, tabelle di sistema e cronologia delle migrazioni. Non è un clone universale di Supabase. Se si attivano nuovi provider o MFA, rivalutare il perimetro prima del rilascio. Non riattivare link o token precedenti.
 
-Il programma usa transazioni di lettura, pg_dump e GET HTTPS senza redirect. Non esegue mutazioni applicative. Possono restare log di accesso del provider. Confronta inventari e due dump attorno ai download, ignorando solo i delimitatori casuali psql nel confronto. Controlla conteggi COPY, corrispondenza uno a uno, prefisso UUID, proprietario se valorizzato, MIME e dimensioni. Il server può cambiare tra letture, anche tornare allo stato iniziale. Nessuno snapshot atomico tra DB e Storage. Il digest certifica i byte ricevuti, non prova che l'originale fosse sano. Il download degli oggetti è lineare e ripetere la copia consuma traffico Free. Controllare le quote prima di iniziare.
+Il programma usa transazioni di lettura, pg_dump e GET HTTPS senza redirect. Non esegue mutazioni applicative. Possono restare log di accesso del provider. Confronta inventari e due dump attorno ai download, riutilizzando per ciascuna coppia di dump un delimitatore psql casuale generato per la singola esecuzione (pg_dump aggiornato con --restrict-key, verificato con 17.12). Controlla conteggi COPY, corrispondenza uno a uno, prefisso UUID, proprietario se valorizzato, MIME e dimensioni. Il server può cambiare tra letture, anche tornare allo stato iniziale. Nessuno snapshot atomico tra DB e Storage. Il digest certifica i byte ricevuti, non prova che l'originale fosse sano. Il download degli oggetti è lineare e ripetere la copia consuma traffico Free. Controllare le quote prima di iniziare.
 
-Il formato privilegia una beta piccola. SQL complessivo e foto grezze devono restare ciascuno sotto 32 MiB e il JSON completo sotto 64 MiB compresa base64. Servono diverse volte queste dimensioni in RAM. La copia si interrompe al superamento, senza troncare o saltare utenti. Con foto da 3 MiB bastano undici file per eccedere la soglia. Monitorare la crescita e passare a un formato in streaming prima del limite. Il supporto locale richiede spazio, hard link e permessi POSIX.
+### Capacità e risorse
+
+Nessun limite aggregato di 32 o 64 MiB. Il riferimento del [piano Free](https://supabase.com/pricing) è 500 MB di database per progetto e 1 GB di file Storage. Il formato copre questi volumi. La dimensione logica di pg_dump può superare quella del DB. Il limite di 3 MiB **per originale** resta quello della migrazione e del bucket. Ogni blocco ha un limite difensivo di 16 MiB, inclusi il catalogo amministrativo generale e la singola coppia di metadati. SQL e foto attraversano più blocchi. Le associazioni vengono lette con cursore psql in gruppi di 64 righe. I contatori COPY non accumulano le righe SQL. I controlli comprendono anche il secondo passaggio sulle associazioni e gli stati di uscita di pg_dump, psql e age.
+
+Il backup scrive solo il flusso cifrato su disco, oltre al pgpass temporaneo. La verifica legge a blocchi senza estrarre. Prevedere spazio per le copie conservate, il volume estratto e PostgreSQL, con margine per indici, WAL e dump espansi. Servono hard link e permessi POSIX. La RAM di age per la derivazione della chiave è separata dall'heap Node. Un disco pieno, un timeout o un'interruzione richiedono di ripetere l'operazione.
+
+**Traffico Free** — Al massimo nominale due letture del DB da 500 MB e una di Storage da 1 GB valgono circa 2 GB per esecuzione prima di overhead, metadati e differenze del dump. Quattro copie complete potrebbero richiedere circa 8 GB più il traffico degli utenti. Verificare nel dashboard le quote residue di egress condivise e il consumo di entrambi gli ambienti. La capacità tecnica di una copia non garantisce quattro esecuzioni gratuite a pieno carico. Non attivare piani a pagamento. Se la quota è insufficiente, registrare il rischio sul RPO e riesaminare la frequenza o progettare una cache locale cifrata incrementale prima di continuare. Verifica e seconda copia locale non consumano traffico remoto.
 
 ## Recupero isolato e criteri di accettazione
 
@@ -96,8 +105,10 @@ Usare inizialmente solo i test sintetici sopra. Per una prova integrata separata
 ```sh
 tool="$PWD/admin/m10/backup.mjs"
 cd /Volumes/TJ-DR
-node "$tool" extract /Volumes/TJ-DR/COPIA.v1.age
+node "$tool" extract /Volumes/TJ-DR/COPIA.v2.age
 ```
+
+L'estrazione richiede la conferma ESTRAGGO prima della passphrase e scrive in una nuova directory privata .partial- sul volume scelto. Attendere il percorso review- e il codice 0. Solo il completamento del manifest, la fine esatta del flusso e l'esito positivo di age autorizzano la pubblicazione. Non utilizzare residui .partial- dopo crash o spegnimenti. Per un controllo indipendente, dentro review- eseguire `shasum -a 256 schema.sql data.sql inventory.json links.ndjson files.ndjson` e confrontare con schema, data, inventory, links e files del manifest. Gli indici contengono dati riservati.
 
 2. Prima di aprire il servizio applicare il blocco privacy descritto sotto. Creare un nuovo stack locale vuoto da una cartella usa e getta con `supabase init`, controllare porte libere e binding locali, poi `supabase start`. Precaricare le immagini prima dell'isolamento. Tenere privato l'output con le chiavi locali. Confrontare versioni GoTrue, Storage e PostgreSQL, colonne generate e nomi COPY, ruoli, estensioni e permessi. Stessa major e migrazioni gestite compatibili sono prerequisiti. Non copiare le password dei ruoli o ridefinire i ruoli di sistema. Ricreare eventuali ruoli personalizzati dopo revisione con privilegi minimi e nuove credenziali.
 3. Per il laboratorio riapplicare in ordine le migrazioni Git della revisione registrata su stack vuoto. Confrontare con schema.sql, policy e trigger inventariati. Non eseguire sia schema.sql sia le migrazioni sullo stesso schema. Le migrazioni ricreano anche bucket, policy Storage e trigger di protezione che il dump dei soli schemi applicativi esclude. Qualunque divergenza non spiegata blocca il recupero.
@@ -119,13 +130,13 @@ local_sql --single-transaction -c 'SET LOCAL session_replication_role = replica'
 ```
 
 Il ruolo replica evita effetti dei trigger durante COPY e sospende anche controlli FK. Usarlo solo localmente nella singola transazione indicata. In caso di errore scartare il laboratorio e ripartire vuoti. Verificare esplicitamente anti-join su identities→users, profiles→users, cataloghi e diario→profiles, receipt→profiles e media→entità con la coppia user_id e ID. Riconciliare ogni conteggio col manifest prima delle esclusioni, poi documentare tutte le differenze autorizzate. Confrontare gli UUID e l'assenza di sessioni trasferite.
-5. Ricreare solo le foto ammesse. Per ogni indice verificare SHA-256 di N.bin, file, MIME e proprietario in inventory.json. Con il client Storage locale autenticato come proprietario sintetico usare `storage.from("journal-photos").upload(path, bytes, {contentType: mime, upsert: false})` con il percorso esatto. Non scrivere direttamente storage.objects e non duplicare public.media. Registrare eventuali nuovi ID Storage. Scaricare con download(path), ricalcolare SHA-256 e confrontare con manifest.files[N].sha256. Nessun errore, orfano o duplicato è accettabile. Non ripristinare file di account bloccati.
+5. Ricreare solo le foto ammesse. Per ogni indice verificare SHA-256 di N.bin, file, MIME e proprietario nelle righe corrispondenti di files.ndjson e links.ndjson. Con il client Storage locale autenticato come proprietario sintetico usare `storage.from("journal-photos").upload(path, bytes, {contentType: mime, upsert: false})` con il percorso esatto. Non scrivere direttamente storage.objects e non duplicare public.media. Registrare eventuali nuovi ID Storage. Scaricare con download(path), ricalcolare SHA-256 e confrontare con il campo sha256 della riga con index N di files.ndjson. Nessun errore, orfano o duplicato è accettabile. Non ripristinare file di account bloccati.
 6. Configurare il frontend solo con URL loopback e chiave pubblica locale. In due profili browser sintetici distinti controllare login, cataloghi, giacenze, diario e foto. Come B tentare lettura e modifica di una riga di A e download diretto della sua foto. Attendersi zero righe o diniego, originale invariato. Ripetere come anonimo. Confrontare pg_policies e relrowsecurity con le migrazioni. Verificare hook con dichiarazione valida e mancante. Se la password non funziona, fermarsi, verificare versione e provider, poi provare recupero con Mailpit locale. Non creare un secondo UUID. Provare la cancellazione su un utente sintetico verificando l'altro.
 7. Registrare durata, esito ed eccezioni senza dati personali. Smontare e dismettere il laboratorio cifrato dopo la verifica. Nessuna promozione automatica o modifica di staging e produzione.
 
 ### Blocco privacy obbligatorio
 
-Il marker privato protegge le scritture e conserva il lotto ancora da confermare. La cancellazione definitiva rimuove anche il marker in cascata. Un vecchio dump non può conoscere le richieste successive. Prima della beta istituire un registro separato, cifrato e aggiornato delle richieste con UUID, ambiente, data e stato, accesso limitato e conservazione commisurata alla vita delle copie. L'app attuale non alimenta automaticamente questo registro. Una procedura manuale da sola potrebbe perdere cancellazioni autonome.
+Il marker privato protegge le scritture e conserva il lotto ancora da confermare. La cancellazione definitiva rimuove anche il marker in cascata. Un vecchio dump non può conoscere le richieste successive. La [proposta separata per il registro delle cancellazioni](m10-deletion-ledger-proposal.md) è in attesa di decisione. Nessun registro automatico è stato introdotto. Non annotare UUID o indirizzi in chiaro come scorciatoia.
 
 In quarantena confrontare gli UUID con registro, richieste pendenti e ultimo elenco autorevole disponibile. Escludere dai dati riattivabili tutti gli account cancellati, pendenti o dubbi e i relativi file. Riprodurre le cancellazioni nel solo laboratorio con la procedura applicativa revisionata. Per awaiting_storage riconciliare il lotto con le conferme originali prima di proseguire. Non azzerare il marker e non simulare conferme. Verificare assenza in Auth, profili, cataloghi, diario, ricevute, media e Storage. Rieseguire i controlli RLS e aggiornare tutte le copie secondo la politica approvata. Se la cronologia è incompleta o non è possibile verificare un lotto, **vietare la riapertura** finché non esiste prova sufficiente. Il test copre una cancellazione pendente, non un registro esterno.
 
@@ -141,3 +152,10 @@ In quarantena confrontare gli UUID con registro, richieste pendenti e ultimo ele
 ## Evidenza M10
 
 Verificati in Linux con Node 24, PostgreSQL 17.12, age 1.2.1, CLI Supabase 3.6.0 e GoTrue 2.199.0 i test sintetici descritti, compresi prompt di cifratura, verifica ed estrazione. Non eseguiti su Mac, contro un progetto ospitato o con un server Storage reale. Il passaggio integrato Storage, SMTP, Edge Function e la prova operativa di staging restano collaudi manuali. Nessun dato di produzione utilizzato.
+
+
+### Prova di capacità v2
+
+Su Linux la suite M10_FULL ha superato cinque test con Node 24, heap old space limitato a 80 MiB. Generazione, verifica ed estrazione di 512 MiB di payload SQL sintetico e 342 oggetti binari sintetici da 3 MiB ciascuno (1.026 MiB) hanno prodotto 1.613.310.768 byte cifrati. Picco RSS del processo Node del test di volume di circa 88 MiB, esclusi i processi figli. La prova usa una chiave age locale usa e getta. La passphrase è stata verificata separatamente nella prova interattiva. Il test di capacità simula i flussi e non carica un database ospitato. La prova PostgreSQL separata usa dump e migrazioni reali con dati sintetici.
+
+Respinti file age troncati o alterati, manifest mancante, checksum SQL e foto errati, dati extra e interruzione del produttore. Verificati anche bucket vuoto e rimozione delle estrazioni parziali sugli errori gestiti.

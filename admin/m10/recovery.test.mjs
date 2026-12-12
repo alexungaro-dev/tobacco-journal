@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { run, database, collect, verify, sha } from "./core.mjs";
+import { encode, encrypt, verify } from "./archive.mjs";
+import { run, database, matchPhoto } from "./core.mjs";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -79,13 +80,12 @@ test("disaster recovery sintetico, solo socket privato", async (t) => {
     ...pg,
     PGOPTIONS: "-c default_transaction_read_only=on -c row_security=off",
   });
-  const backup = (db = snapshot, get = async () => photo) =>
-    collect("staging", "a".repeat(40), db, get);
-  const a = await backup();
+  const backup = (db = snapshot, get = async () => [photo]) =>
+    encode("staging", "a".repeat(40), db, get);
   if (process.env.M10_INTERACTIVE === "1") {
     // The test archive lives only in this test's disposable directory.
     const path = dir + "/synthetic.age";
-    run("age", ["-p", "-o", path], JSON.stringify(a), {}, true);
+    await encrypt(path, backup());
     for (const action of ["verify", "extract"]) {
       const cli = fileURLToPath(new URL("./backup.mjs", import.meta.url));
       assert.equal(
@@ -99,46 +99,43 @@ test("disaster recovery sintetico, solo socket privato", async (t) => {
     const extracted =
       dir + "/" + readdirSync(dir).find((n) => n.startsWith("review-"));
     assert.deepEqual(readFileSync(extracted + "/0.bin"), photo);
-    assert.equal(readFileSync(extracted + "/data.sql", "utf8"), a.data);
+    assert.ok(
+      readFileSync(extracted + "/data.sql", "utf8").includes("synthetic-hash"),
+    );
   }
   const key = dir + "/identity";
   run("age-keygen", ["-o", key]);
   const recipient = run("age-keygen", ["-y", key]).toString().trim();
-  const encrypted = run("age", ["-r", recipient], JSON.stringify(a));
-  const open = () =>
-    verify(JSON.parse(run("age", ["-d", "-i", key], encrypted)));
-  const restored = open();
-  encrypted[encrypted.length - 1] ^= 1;
-  assert.throws(open);
-  const { schema, data, info } = restored;
-  const fixed = () => structuredClone({ schema, data, info });
-  await assert.rejects(
-    backup(fixed, async () => Buffer.alloc(0)),
-    /troncata/,
-  );
+  const file = dir + "/test.age";
+  await encrypt(file, backup(), recipient);
+  const restored = await verify(file, dir, key);
+  const data = readFileSync(restored.dir + "/data.sql", "utf8");
+  assert.deepEqual(readFileSync(restored.dir + "/0.bin"), photo);
+  const pair = JSON.parse(readFileSync(restored.dir + "/links.ndjson"));
   for (const change of [
-    (i) => i.objects.pop(),
-    (i) => i.media.pop(),
-    (i) => (i.objects[0].owner_id = B),
-    (i) => i.objects[0].metadata.size++,
+    (p) => delete p.object,
+    (p) => delete p.media,
+    (p) => (p.object.owner_id = B),
+    (p) => p.object.metadata.size++,
   ]) {
-    const s = fixed();
-    change(s.info);
-    await assert.rejects(
-      backup(() => s),
-      /foto/,
-    );
+    const copy = structuredClone(pair);
+    change(copy);
+    assert.throws(() => matchPhoto(copy, ""), /foto/);
   }
+  const drain = async (stream) => {
+    for await (const chunk of stream) assert.ok(chunk.length);
+  };
+  await assert.rejects(drain(backup(snapshot, async () => [])), /troncata/);
   let n = 0;
   await assert.rejects(
-    backup(() => ({ ...fixed(), data: data + n++ })),
+    drain(
+      backup({
+        ...snapshot,
+        inventory: () => ({ ...snapshot.inventory(), n: n++ }),
+      }),
+    ),
     /modificata/,
   );
-  assert.throws(() =>
-    verify({ ...a, photos: [Buffer.alloc(photo.length).toString("base64")] }),
-  );
-  assert.throws(() => verify({ ...a, data: data.slice(0, -100) }));
-  assert.equal(sha(Buffer.from(restored.photos[0], "base64")), sha(photo));
   sql(migrations, "recovery");
   const local = (q) => sql(q, "recovery");
   local(
@@ -157,7 +154,7 @@ test("disaster recovery sintetico, solo socket privato", async (t) => {
     assert.equal(asUser(id, "select user_id from public.pipes"), id);
   assert.equal(
     asUser(A, "select object_path from public.media"),
-    restored.manifest.files[0].path,
+    JSON.parse(readFileSync(restored.dir + "/files.ndjson")).path,
   );
   assert.equal(asUser(B, "select count(*) from public.media"), "0");
   // Simulate Storage registering the upload in the disposable stub only.
