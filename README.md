@@ -93,3 +93,9 @@ Registrazione, conferma email, login/logout e recupero password sono nella sezio
 Account. Il catalogo resta locale e disponibile anche senza autenticazione.
 Vedere [configurazione Auth e Deploy Preview](docs/supabase-auth.md) e `.env.example`.
 Le variabili `VITE_*` sono pubbliche: non inserirvi chiavi amministrative o segreti.
+
+## M09.3c · Collaudo amministrativo
+
+[Invito da macOS nel solo staging](docs/invite-staging.md)
+
+[Terminale, associazione delle chiavi e checklist di rilascio e rollback](docs/invite-release.md)

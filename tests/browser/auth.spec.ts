@@ -42,7 +42,8 @@ async function mock(
     headers: Record<string, string>;
   }[] = [];
   let profileFails = options.profileFails;
-  let pendingMetadata: Record<string, unknown> = {};
+  let activated: Record<string, unknown> | undefined;
+  const pendingMetadata = { given_name: "Éléonore" };
   let namesUnavailable = false;
   let saveUnavailable = false;
   let names = { given_name: null as string | null, family_name: null as string | null };
@@ -79,15 +80,21 @@ async function mock(
         };
       } else {
         const authenticated = session();
-        result = url.searchParams.get("grant_type") === "pkce" && Object.keys(pendingMetadata).length
-          ? { ...authenticated, user: { ...user, user_metadata: pendingMetadata } }
+        const metadata = url.searchParams.get("grant_type") === "pkce" ? pendingMetadata : activated;
+        result = metadata
+          ? { ...authenticated, user: { ...user, user_metadata: metadata } }
           : authenticated;
       }
     } else if (url.pathname === "/rest/v1/pipes") result = [];
-    else if (url.pathname === "/auth/v1/signup") {
-      pendingMetadata = body.data;
-      result = { user: { ...user, email_confirmed_at: null }, session: null };
-    } else if (url.pathname === "/auth/v1/user") result = user;
+    else if (url.pathname === "/auth/v1/verify") {
+      if (options.invalid) {
+        status = 403;
+        result = { code: "otp_expired", message: "private details" };
+      } else result = session();
+    } else if (url.pathname === "/auth/v1/user") {
+      if (request.method() === "PUT" && body.data) activated = body.data;
+      result = { ...user, user_metadata: activated ?? {} };
+    }
     else if (url.pathname === "/rest/v1/profiles") {
       if (url.searchParams.get("select") === "given_name,family_name") {
         if (namesUnavailable || (request.method() === "PATCH" && saveUnavailable)) {
@@ -219,17 +226,18 @@ test("translated login errors do not reveal raw server details; form works on mo
   });
 });
 
-for (const { language, signup, statement } of [
-  { language: "it", signup: "Registrati", statement: /^Dichiaro di avere almeno 18 anni/ },
-  { language: "en", signup: "Register", statement: /^I declare that I am at least 18 years old/ },
+const hash = "a".repeat(56);
+const invitation = "/auth/invite#token_hash=" + hash + "&type=invite";
+for (const { language, statement } of [
+  { language: "it", statement: /^Dichiaro di avere almeno 18 anni/ },
+  { language: "en", statement: /^I declare that I am at least 18 years old/ },
 ]) {
   for (const width of [320, 375, 390, 1280]) {
     test(`age declaration fits and remains clickable in ${language} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await mock(page);
-      await openAccount(page);
+      await page.goto(invitation);
       await page.locator("select.language").selectOption(language);
-      await page.getByRole("button", { name: signup, exact: true }).click();
 
       const checkbox = page.getByRole("checkbox", { name: statement });
       const label = page.locator("label.age-declaration").filter({ has: checkbox });
@@ -250,48 +258,12 @@ for (const { language, signup, statement } of [
   }
 }
 
-test("signup requires confirmation and recovery uses fixed same-origin callbacks", async ({
-  page,
-}) => {
+test("login offers no signup and uses a fixed recovery callback", async ({ page }) => {
   const api = await mock(page);
   await openAccount(page);
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
+  await expect(page.getByText(/Accesso riservato su invito/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Registrati|conferma email/ })).toHaveCount(0);
   await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page
-    .getByLabel("Conferma password", { exact: true })
-    .fill(password + "mismatch");
-  const declaration = page.getByRole("checkbox", { name: /Dichiaro/ });
-  await expect(declaration).not.toBeChecked();
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
-  expect(api.requests.some((r) => r.path.startsWith("/auth/v1/signup"))).toBeFalsy();
-  await declaration.check();
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("non coincidono");
-  expect(
-    api.requests.some((r) => r.path.startsWith("/auth/v1/signup")),
-  ).toBeFalsy();
-  await page.getByLabel("Nome (facoltativo)", { exact: true }).fill("Éléonore");
-  await page.getByLabel("Cognome (facoltativo)", { exact: true }).fill("李");
-  await page.getByLabel("Conferma password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
-  await expect(page.locator(".account").getByRole("status")).toContainText(
-    "Controlla la posta",
-  );
-  const signup = api.requests.find((r) =>
-    r.path.startsWith("/auth/v1/signup"),
-  )!;
-  expect(signup.path).toContain(
-    encodeURIComponent("http://127.0.0.1:5173/auth/callback"),
-  );
-  expect(signup.body.code_challenge).toBeTruthy();
-  expect(signup.body.data).toEqual({
-    given_name: "Éléonore", family_name: "李",
-    age_declaration: { affirmed: true, version: "2026-12-03-v1" },
-  });
-  expect(
-    api.requests.some((r) => r.path.startsWith("/rest/v1/profiles")),
-  ).toBeFalsy();
   await page
     .getByRole("button", { name: "Recupera password", exact: true })
     .click();
@@ -380,24 +352,10 @@ test("email confirmation exchanges PKCE code only once and creates a profile aft
 }) => {
   const api = await mock(page);
   await openAccount(page);
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Conferma password", { exact: true }).fill(password);
-  await page.getByLabel("Nome (facoltativo)", { exact: true }).fill("Éléonore");
-  await page.getByRole("checkbox", { name: /Dichiaro/ }).check();
-  await page.getByRole("button", { name: "Registrati", exact: true }).click();
-  await expect(page.locator(".account").getByRole("status")).toContainText(
-    "Controlla la posta",
-  );
-  const signup = api.requests.find((r) =>
-    r.path.startsWith("/auth/v1/signup"),
-  )!;
-  const redirect = new URL(
-    new URL(origin + signup.path).searchParams.get("redirect_to")!,
-  );
-  redirect.searchParams.set("code", "confirmation-code");
-  await page.goto(redirect.pathname + redirect.search);
+  // Legacy PKCE confirmation started before public registration was closed.
+  await page.evaluate(() => localStorage.setItem("sb-auth-test-auth-token-code-verifier",
+    JSON.stringify("v".repeat(64))));
+  await page.goto("/auth/callback?code=confirmation-code");
   await expect(
     page.getByText("Email confermata. Accesso effettuato.", { exact: true }),
   ).toBeVisible();
@@ -454,26 +412,77 @@ async function openAccountSignedIn(page: Page) {
   await expectSignedIn(page);
 }
 
-test("confirmation resend uses Auth API without creating a profile", async ({
-  page,
-}) => {
+async function fillInvitation(page: Page) {
+  await page.locator("#password").fill(password);
+  await page.locator("#confirmation").fill(password);
+  await page.getByRole("checkbox").check();
+}
+
+test("invitation is scrubbed, validated before consumption and isolated from app login", async ({ page }) => {
   const api = await mock(page);
-  await openAccount(page);
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page
-    .getByRole("button", { name: "Invia di nuovo la conferma email" })
-    .click();
-  await expect(page.locator(".account").getByRole("status")).toContainText(
-    "Controlla la posta",
-  );
-  const resend = api.requests.find((r) =>
-    r.path.startsWith("/auth/v1/resend"),
-  )!;
-  expect(resend.body.type).toBe("signup");
-  expect(resend.body.email).toBe(email);
-  expect(
-    api.requests.some((r) => r.path.startsWith("/rest/v1/profiles")),
-  ).toBeFalsy();
+  await page.goto(invitation);
+  await expect(page).toHaveURL(/\/auth\/invite$/);
+  const submit = page.getByRole("button", { name: /Accetta invito/ });
+  await fillInvitation(page);
+  await page.locator("#given_name").fill("x".repeat(81));
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("80");
+  await page.locator("#given_name").fill("  Élise ");
+  await page.locator("#family_name").fill(" 李 ");
+  await page.locator("#password").fill("short");
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("12");
+  await page.locator("#password").fill(password + "x");
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("non coincidono");
+  expect(api.requests).toHaveLength(0);
+  await page.locator("#password").fill(password);
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Account attivato");
+  expect(api.requests.map(r => r.path.split("?")[0])).toEqual([
+    "/auth/v1/verify", "/auth/v1/user", "/auth/v1/logout",
+  ]);
+  expect(api.requests[0].body).toMatchObject({ type: "invite", token_hash: hash });
+  expect(api.requests[1].body.data).toEqual({ given_name: "Élise", family_name: "李" });
+  expect(api.requests[1].body.password).toBe(password);
+  expect(api.requests[1].headers.authorization).toMatch(/^Bearer .*test-signature$/);
+  expect(api.requests[2].path).toContain("scope=local");
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(/synthetic-refresh|aaaaaaaaaaaaaaaa/);
+  await expect(page.getByText(/schermata Home/)).toBeVisible();
+  const link = page.getByRole("link", { name: "Accedi" });
+  await expect(link).toHaveAttribute("href", "/");
+  await link.click();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await login(page);
+  await expectSignedIn(page);
+  const insert = api.requests.find(r => r.method === "POST" && r.path.startsWith("/rest/v1/profiles"));
+  expect(insert?.body).toMatchObject({ id, given_name: "Élise", family_name: "李" });
+  expect(insert?.headers.prefer).toContain("resolution=ignore-duplicates");
+});
+
+test("existing session is left untouched and invitation remains unused", async ({ page }) => {
+  const api = await mock(page);
+  const saved = JSON.stringify(session());
+  await page.addInitScript(value => localStorage.setItem("sb-auth-test-auth-token", value), saved);
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("Sessione attiva");
+  expect(api.requests).toHaveLength(0);
+  expect(await page.evaluate(() => localStorage.getItem("sb-auth-test-auth-token"))).toBe(saved);
+});
+
+test("invalid, expired or reused invite never updates a password", async ({ page }) => {
+  const api = await mock(page, { invalid: true });
+  await page.goto("/auth/invite#token_hash=broken&type=invite");
+  await expect(page.getByRole("status")).toContainText("Link incompleto");
+  await page.goto("/");
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("già utilizzato");
+  await expect(page.getByText("private details")).toHaveCount(0);
+  expect(api.requests.map(r => r.path)).toEqual(["/auth/v1/verify"]);
 });
 
 test("header account disclosure supports keyboard navigation and restores focus", async ({ page }) => {
@@ -649,4 +658,58 @@ test("signed-in users can open both public documents from the Account menu on mo
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
+});
+
+test("failed password save ends the isolated session and offers recovery in English", async ({ page }) => {
+  const api = await mock(page);
+  await page.route(origin + "/auth/v1/user", route => route.fulfill({
+    status: 422, json: { message: "private details" },
+  }));
+  await page.goto(invitation);
+  await page.locator("select.language").selectOption("en");
+  await fillInvitation(page);
+  const submit = page.getByRole("button", { name: /Accept invitation/ });
+  await page.getByRole("checkbox").uncheck();
+  await submit.click();
+  expect(api.requests).toHaveLength(0);
+  await page.getByRole("checkbox").check();
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("password recovery");
+  await expect(page.getByText("private details")).toHaveCount(0);
+  expect(api.requests.map(r => r.path)).toEqual(["/auth/v1/verify", "/auth/v1/logout?scope=local"]);
+  expect(await page.evaluate(() => localStorage.getItem("sb-auth-test-auth-token"))).toBeNull();
+});
+
+test("refresh drops the fragment and reopening in the same tab resets the form", async ({ page }) => {
+  const api = await mock(page);
+  await page.goto("/auth/invite/#token_hash=" + hash + "&type=invite");
+  await expect(page.locator("#given_name")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Link incompleto");
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.goto(invitation.replace(hash, "b".repeat(56)));
+  await expect(page.locator("#password")).toHaveValue("");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page).toHaveURL(/\/auth\/invite$/);
+  expect(api.requests).toEqual([]);
+});
+
+test("blank optional names do not write metadata", async ({ page }) => {
+  const api = await mock(page);
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("Account attivato");
+  expect(api.requests[1].body).not.toHaveProperty("data");
+});
+
+test("network failure at verification does not report an expired link", async ({ page }) => {
+  const api = await mock(page);
+  await page.route(origin + "/auth/v1/verify", route => route.abort());
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("Errore di rete");
+  expect(api.requests).toEqual([]);
 });
