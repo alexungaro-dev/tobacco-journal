@@ -93,3 +93,7 @@ Registrazione, conferma email, login/logout e recupero password sono nella sezio
 Account. Il catalogo resta locale e disponibile anche senza autenticazione.
 Vedere [configurazione Auth e Deploy Preview](docs/supabase-auth.md) e `.env.example`.
 Le variabili `VITE_*` sono pubbliche: non inserirvi chiavi amministrative o segreti.
+
+## Amministrazione locale
+
+[Backup cifrati e disaster recovery M10](docs/m10-backup-recovery.md) · prerequisiti, prove sintetiche su Mac, limiti e procedura di recupero isolato.
