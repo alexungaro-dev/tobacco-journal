@@ -5,9 +5,11 @@
     "submit": "Accetta invito e salva password",
     "busy": "Attivazione in corso…",
     "invalid": "Invito non valido, scaduto o già utilizzato. Riapri il link originale. Se hai già attivato l’account, accedi o recupera la password. Altrimenti contatta il gestore.",
-    "blocked": "Sessione attiva o non verificabile. Apri l’invito originale in una finestra privata senza sessioni aperte.",
-    "failed": "Attivazione non confermata. Prova il recupero password dalla pagina di accesso oppure contatta il gestore.",
-    "done": "Account attivato. Accedi con la nuova password."
+    "blocked": "Sessione attiva. Apri il link originale in una finestra privata senza sessioni aperte.",
+    "failed": "Errore di rete o attivazione incompleta. Controlla la connessione. Se hai già inviato il modulo, prova il recupero password dalla pagina di accesso o contatta il gestore.",
+    "done": "Account attivato. Accedi con la nuova password.",
+    "malformed": "Link incompleto o in formato errato. Riapri il link originale dall’email dopo aver superato l’eventuale protezione del sito. Non ricaricare questa pagina.",
+    "bookmark": "Dopo aver selezionato Accedi, salva la pagina di accesso nei preferiti o aggiungila alla schermata Home dello smartphone. Non salvare il link dell’invito."
   },
   "language": "Lingua",
   "brandSubtitle": "Il tuo compendio personale del tabacco",
@@ -574,7 +576,7 @@
       },
       {
         "title": "Profilo e maggiore età",
-        "text": "Il profilo salva la lingua iniziale e le preferenze per gli avvisi di scorta. Nome e cognome sono facoltativi. I nomi iniziali degli account precedenti possono restare nei metadati Auth dopo una modifica in Account. Prima dell’invito il gestore raccoglie la tua autodichiarazione 18+ e invia a Supabase Auth email, risposta e versione del testo. La dichiarazione è un metadato modificabile. La riconferma all’attivazione avviene solo nel browser. Non chiediamo data di nascita o documenti e non verifichiamo età o identità."
+        "text": "Il profilo salva la lingua iniziale e le preferenze per gli avvisi di scorta. Nome e cognome sono facoltativi. I nomi iniziali, inclusi quelli forniti all’attivazione, possono restare nei metadati Auth dopo una modifica in Account. Prima dell’invito il gestore raccoglie la tua autodichiarazione 18+ e invia a Supabase Auth email, risposta e versione del testo. La dichiarazione è un metadato modificabile. La riconferma all’attivazione avviene solo nel browser. Non chiediamo data di nascita o documenti e non verifichiamo età o identità."
       },
       {
         "title": "Cataloghi, Diario e fotografie",
@@ -680,7 +682,7 @@
       "account": {
         "title": "Account",
         "paragraphs": [
-          "L’accesso è solo su invito per maggiorenni. Fornisci la dichiarazione 18+ al gestore. Apri il link personale ricevuto via email, scegli e conferma una password di almeno 12 caratteri, riconferma la dichiarazione e accetta l’invito. Poi accedi. Se interrompi l’attivazione dopo l’invio, prova Recupera password. Apri il link di recupero nello stesso browser in cui lo hai richiesto.",
+          "L’accesso è solo su invito per maggiorenni. Fornisci la dichiarazione 18+ al gestore. Apri il link personale ricevuto via email, inserisci nome e cognome se vuoi, scegli e conferma una password di almeno 12 caratteri, riconferma la dichiarazione e accetta l’invito. Poi accedi. Se interrompi l’attivazione dopo l’invio, prova Recupera password. Apri il link di recupero nello stesso browser in cui lo hai richiesto.",
           "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente.",
           "Per eliminare definitivamente l’account, apri Eliminazione definitiva dell’account, digita ELIMINA e inserisci la password attuale. Esporta prima ciò che vuoi conservare. Se l’operazione si interrompe, riprova dopo una nuova verifica. I file scaricati e l’archivio presente solo nel browser restano sul dispositivo."
         ]

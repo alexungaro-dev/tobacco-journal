@@ -42,6 +42,7 @@ async function mock(
     headers: Record<string, string>;
   }[] = [];
   let profileFails = options.profileFails;
+  let activated: Record<string, unknown> | undefined;
   const pendingMetadata = { given_name: "Éléonore" };
   let namesUnavailable = false;
   let saveUnavailable = false;
@@ -79,8 +80,9 @@ async function mock(
         };
       } else {
         const authenticated = session();
-        result = url.searchParams.get("grant_type") === "pkce" && Object.keys(pendingMetadata).length
-          ? { ...authenticated, user: { ...user, user_metadata: pendingMetadata } }
+        const metadata = url.searchParams.get("grant_type") === "pkce" ? pendingMetadata : activated;
+        result = metadata
+          ? { ...authenticated, user: { ...user, user_metadata: metadata } }
           : authenticated;
       }
     } else if (url.pathname === "/rest/v1/pipes") result = [];
@@ -89,7 +91,10 @@ async function mock(
         status = 403;
         result = { code: "otp_expired", message: "private details" };
       } else result = session();
-    } else if (url.pathname === "/auth/v1/user") result = user;
+    } else if (url.pathname === "/auth/v1/user") {
+      if (request.method() === "PUT" && body.data) activated = body.data;
+      result = { ...user, user_metadata: activated ?? {} };
+    }
     else if (url.pathname === "/rest/v1/profiles") {
       if (url.searchParams.get("select") === "given_name,family_name") {
         if (namesUnavailable || (request.method() === "PATCH" && saveUnavailable)) {
@@ -419,6 +424,11 @@ test("invitation is scrubbed, validated before consumption and isolated from app
   await expect(page).toHaveURL(/\/auth\/invite$/);
   const submit = page.getByRole("button", { name: /Accetta invito/ });
   await fillInvitation(page);
+  await page.locator("#given_name").fill("x".repeat(81));
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("80");
+  await page.locator("#given_name").fill("  Élise ");
+  await page.locator("#family_name").fill(" 李 ");
   await page.locator("#password").fill("short");
   await submit.click();
   await expect(page.getByRole("alert")).toContainText("12");
@@ -433,12 +443,21 @@ test("invitation is scrubbed, validated before consumption and isolated from app
     "/auth/v1/verify", "/auth/v1/user", "/auth/v1/logout",
   ]);
   expect(api.requests[0].body).toMatchObject({ type: "invite", token_hash: hash });
+  expect(api.requests[1].body.data).toEqual({ given_name: "Élise", family_name: "李" });
   expect(api.requests[1].body.password).toBe(password);
   expect(api.requests[1].headers.authorization).toMatch(/^Bearer .*test-signature$/);
   expect(api.requests[2].path).toContain("scope=local");
   expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(/synthetic-refresh|aaaaaaaaaaaaaaaa/);
-  await page.getByRole("link", { name: "Accedi" }).click();
+  await expect(page.getByText(/schermata Home/)).toBeVisible();
+  const link = page.getByRole("link", { name: "Accedi" });
+  await expect(link).toHaveAttribute("href", "/");
+  await link.click();
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await login(page);
+  await expectSignedIn(page);
+  const insert = api.requests.find(r => r.method === "POST" && r.path.startsWith("/rest/v1/profiles"));
+  expect(insert?.body).toMatchObject({ id, given_name: "Élise", family_name: "李" });
+  expect(insert?.headers.prefer).toContain("resolution=ignore-duplicates");
 });
 
 test("existing session is left untouched and invitation remains unused", async ({ page }) => {
@@ -456,7 +475,7 @@ test("existing session is left untouched and invitation remains unused", async (
 test("invalid, expired or reused invite never updates a password", async ({ page }) => {
   const api = await mock(page, { invalid: true });
   await page.goto("/auth/invite#token_hash=broken&type=invite");
-  await expect(page.getByRole("status")).toContainText("Invito non valido");
+  await expect(page.getByRole("status")).toContainText("Link incompleto");
   await page.goto("/");
   await page.goto(invitation);
   await fillInvitation(page);
@@ -659,4 +678,38 @@ test("failed password save ends the isolated session and offers recovery in Engl
   await expect(page.getByText("private details")).toHaveCount(0);
   expect(api.requests.map(r => r.path)).toEqual(["/auth/v1/verify", "/auth/v1/logout?scope=local"]);
   expect(await page.evaluate(() => localStorage.getItem("sb-auth-test-auth-token"))).toBeNull();
+});
+
+test("refresh drops the fragment and reopening in the same tab resets the form", async ({ page }) => {
+  const api = await mock(page);
+  await page.goto("/auth/invite/#token_hash=" + hash + "&type=invite");
+  await expect(page.locator("#given_name")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Link incompleto");
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.goto(invitation.replace(hash, "b".repeat(56)));
+  await expect(page.locator("#password")).toHaveValue("");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page).toHaveURL(/\/auth\/invite$/);
+  expect(api.requests).toEqual([]);
+});
+
+test("blank optional names do not write metadata", async ({ page }) => {
+  const api = await mock(page);
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("Account attivato");
+  expect(api.requests[1].body).not.toHaveProperty("data");
+});
+
+test("network failure at verification does not report an expired link", async ({ page }) => {
+  const api = await mock(page);
+  await page.route(origin + "/auth/v1/verify", route => route.abort());
+  await page.goto(invitation);
+  await fillInvitation(page);
+  await page.getByRole("button", { name: /Accetta invito/ }).click();
+  await expect(page.getByRole("status")).toContainText("Errore di rete");
+  expect(api.requests).toEqual([]);
 });

@@ -5,9 +5,11 @@
     "submit": "Accept invitation and save password",
     "busy": "Activating…",
     "invalid": "Invalid, expired or already used invitation. Reopen the original link. If already activated, sign in or reset your password. Otherwise contact the administrator.",
-    "blocked": "Active or unverifiable session. Open the original invitation in a private window with no active sessions.",
-    "failed": "Activation could not be confirmed. Try password recovery on the sign-in page or contact the administrator.",
-    "done": "Account activated. Sign in with your new password."
+    "blocked": "Active session. Open the original link in a private window with no active sessions.",
+    "failed": "Network error or incomplete activation. Check your connection. If you already submitted the form, try password recovery on the sign-in page or contact the administrator.",
+    "done": "Account activated. Sign in with your new password.",
+    "malformed": "Missing or malformed invitation link. After any site access check, reopen the original email link. Do not refresh this page.",
+    "bookmark": "After selecting Sign in, bookmark the sign-in page or add it to your phone’s Home Screen. Do not save the invitation link."
   },
   "language": "Language",
   "brandSubtitle": "Your Personal Tobacco Compendium",
@@ -574,7 +576,7 @@
       },
       {
         "title": "Profile and age declaration",
-        "text": "Your profile stores your initial language and stock alert preferences. First and last names are optional. Older accounts may retain original names in Auth metadata after an edit in Account. Before inviting you, the administrator collects your 18+ declaration and sends your email, answer and text version to Supabase Auth. The declaration is editable metadata. Reconfirmation at activation happens only in your browser. We do not request birth dates or documents or verify age or identity."
+        "text": "Your profile stores your initial language and stock alert preferences. First and last names are optional. Initial names, including those entered at activation, may remain in Auth metadata after an edit in Account. Before inviting you, the administrator collects your 18+ declaration and sends your email, answer and text version to Supabase Auth. The declaration is editable metadata. Reconfirmation at activation happens only in your browser. We do not request birth dates or documents or verify age or identity."
       },
       {
         "title": "Catalogues, journal and photographs",
@@ -680,7 +682,7 @@
       "account": {
         "title": "Account",
         "paragraphs": [
-          "Access is by invitation only for adults. Give your 18+ declaration to the administrator. Open your personal email link, choose and confirm a password of at least 12 characters, confirm the declaration again and accept the invitation. Then sign in. If activation is interrupted after submission, try password recovery. Open the recovery link in the browser where you requested it.",
+          "Access is by invitation only for adults. Give your 18+ declaration to the administrator. Open your personal email link, optionally enter your first and last names, choose and confirm a password of at least 12 characters, confirm the declaration again and accept the invitation. Then sign in. If activation is interrupted after submission, try password recovery. Open the recovery link in the browser where you requested it.",
           "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session.",
           "To delete your account permanently, open Permanently delete your account, type DELETE and enter your current password. Export anything you want to keep first. If the operation is interrupted, try again after a new verification. Downloaded files and browser-only archives remain on your device."
         ]

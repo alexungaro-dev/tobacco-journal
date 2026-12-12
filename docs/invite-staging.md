@@ -21,15 +21,13 @@ e riguardano esclusivamente lo staging.
    anonimi siano disabilitati, il Before User Created Hook sia attivo e Gmail
    SMTP sia funzionante. Mantieni l’hook e il blocco signup anche in caso di errore.
 4. In Authentication → Email Templates modifica **solo Invite user**.
-   Usa questo corpo HTML, senza ulteriori link di conferma o tracking.
-
-```html
-<p>Sei invitato a Tobacodex. Apri il link e scegli la tua password.</p>
-<p>You’re invited to Tobacodex. Open the link and choose your password.</p>
-<p><a href="{{ .SiteURL }}/auth/invite#token_hash={{ .TokenHash }}&amp;type=invite">Attiva account / Activate account</a></p>
-<p>Se non aspettavi l’invito, ignora questa email. If unexpected, ignore this email.</p>
-```
-
+   Copia tutto il contenuto **raw** di [invite.html](../supabase/templates/invite.html)
+   nell’editor HTML. Oggetto suggerito `Tobacodex · Invito personale / Personal invitation`.
+   Salva e riapri il template. Controlla che il pulsante mantenga esattamente
+   `{{ .SiteURL }}/auth/invite#token_hash={{ .TokenHash }}&amp;type=invite`.
+   Il secondo link punta a `{{ .SiteURL }}` senza token. Disattiva eventuale
+   riscrittura dei link nelle impostazioni del mittente. Non aggiungere tracking.
+   Vedi [collaudo e recapito IT/EN](invite-review.md).
 5. Verifica con un link sintetico come
    `/auth/invite#token_hash=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&type=invite`
    che il sito privato serva la pagina anche con navigazione diretta.
