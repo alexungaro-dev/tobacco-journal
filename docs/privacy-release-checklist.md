@@ -1,10 +1,6 @@
-# Checklist privacy prima degli inviti · M09.3b
+# M11 · Checklist privacy prima degli inviti
 
-Questa checklist accompagna Informativa, Disclaimer e Guida in italiano e
-inglese. Il testo pubblico descrive il funzionamento osservabile nel
-repository. Chi gestisce Tobacodex deve chiudere i punti sotto e completare
-l’informativa con le informazioni applicabili prima di invitare utenti esterni.
-La revisione tecnica non determina la conformità al GDPR.
+**Inviti esterni sospesi in attesa di decisione.** [Analisi giuridica, fonti e basi per finalità](m11-privacy-review.md). La checklist distingue evidenze tecniche, dichiarazioni, proposte e approvazioni mancanti. Nessuna attestazione di conformità.
 
 ## Cosa risulta dal repository
 
@@ -23,65 +19,33 @@ Riferimenti tecnici. [Auth e callback](../src/auth/session.ts),
 [export M09.1](personal-data-export.md),
 [cancellazione e collaudo](account-deletion.md), [hosting](../netlify.toml).
 
-## Checklist per il gestore
+## Verifiche completate e relativo perimetro
 
-### Titolare, finalità e valutazione legale
+- [x] Riesaminati export M09.1, cancellazione e [limiti del ripristino M10](m10-backup-recovery.md). Il JSON usa letture distinte, non costituisce un’istantanea atomica e non sostituisce la risposta a una richiesta di accesso.
+- [x] Riesaminata la [PR #17](https://github.com/alexungaro-dev/tobacco-journal/pull/17) alla revisione cef4e77. Il gestore riferisce collaudo staging su a06febb, inclusi Gmail, attivazione, recupero e riapertura. Registrato un errore temporaneo di profilo di causa ignota. La scadenza naturale resta da provare.
+- [x] Consultati i sorgenti ufficiali dei termini, del DPA e della lista subfornitori Supabase. Non verificati il contratto specifico né le altre fonti web bloccate.
+- [x] Test locali delle pagine pubbliche IT/EN, accesso da Account, link email, guida e visualizzazione mobile. Nessuna verifica dei pannelli o dell’ambiente produttivo nell’ambito M11.
 
-- [ ] Confermare l’identificazione di Alessandro Ungaro come persona fisica
-  che determina finalità e modalità del trattamento. Verificare che
-  `alexungaro.dev@gmail.com` sia presidiato anche per richieste privacy e
-  indicare eventuali ulteriori recapiti richiesti. Il repository conferma il
-  recapito pubblicato, non chi accede alla casella o come viene gestita.
-- [ ] Valutare il perimetro del GDPR e dell’eventuale eccezione personale o
-  domestica per il gruppo effettivo di utenti. Il carattere personale e
-  gratuito del progetto non risolve da solo questa valutazione.
-- [ ] Identificare e documentare la base giuridica applicabile per ciascuna
-  finalità. Distinguere gestione account, registrazione 18+, conservazione dei
-  contenuti, sicurezza, invio di email, assistenza, log e backup. Chiarire
-  quali dati sono necessari, quali facoltativi e le conseguenze se mancano.
-- [ ] Valutare l’inserimento di dati di terzi in note e immagini e l’eventuale
-  trattamento di categorie particolari di dati, se pertinente alla modalità
-  d’uso. Confermare i paesi del pilota e il testo del Disclaimer. Descrivere
-  l’autodichiarazione come tale e verificare il flusso reale riservato agli
-  invitati, anche per percorsi Auth diversi dal form pubblico.
+## Decisioni approvate e configurazioni riferite dal gestore
 
-### Destinatari, localizzazione e garanzie
+- [x] Alessandro Ungaro, Irlanda, recapito privacy e assistenza `alexungaro.dev@gmail.com`. Progetto personale, ricreativo e gratuito, senza scopi commerciali, pubblicità o profilazione commerciale. Massimo quattro persone maggiorenni conosciute personalmente, accesso solo su invito. Autodichiarazione 18+ senza verifica documentale.
+- [x] Supabase Free, database West EU Ireland. Scrittura Auth Audit Logs nel database disattivata. Netlify Free con Web Analytics, Real User Monitoring, Log Drains e Identity disattivati. Non si presume assenza di altri log o trattamento esclusivamente UE.
+- [x] Gmail consumer per assistenza e previsto per SMTP produttivo. Spam accettato come rischio di recapito per la beta. Idoneità giuridica e contrattuale ancora aperta.
+- [x] M10 accetta per questa beta il rischio di ripristino integrato non collaudato. RPO nominale sette giorni con copie riuscite, perdita potenzialmente maggiore, nessun recupero puntuale, RTO non misurato. Dipendenze da Mac, supporto separato, chiavi e quote Free. Nessun registro automatico delle cancellazioni. **Se non si possono verificare le cancellazioni intervenute dopo la copia, vietare il ripristino e tenere l’archivio cifrato in quarantena.** Il checksum o l’assenza di marker non bastano.
 
-- [ ] In Supabase verificare regioni effettive di Auth, database, Storage e
-  funzioni, collocazione di backup e log, accesso di supporto, piano attivo e
-  subfornitori pertinenti.
-- [ ] In Netlify verificare contesto di deploy, CDN e log, eventuali analytics
-  o script aggiunti, integrazioni, subfornitori e accessi amministrativi.
-  Verificare anche cookie e header effettivamente serviti.
-- [ ] Verificare il servizio SMTP utilizzato da Supabase Auth, destinatari
-  dei dati, log di consegna e impostazioni delle email di invito, conferma e
-  recupero. Verificare anche il servizio che ospita la casella di assistenza.
-- [ ] Confermare ruoli dei fornitori, destinatari effettivi, accordi applicabili
-  ed eventuali trasferimenti internazionali, accessi da altri paesi e relative
-  garanzie. Riportare nell’informativa solo quanto confermato.
+## Proposte da approvare e organizzare manualmente
 
-### Conservazione, richieste e collaudo
+- [ ] Account attivi, dichiarazioni e contenuti fino alla cancellazione. Revisione manuale dopo 12 mesi di inattività, senza cancellazione automatica. Definire segnale di inattività, contatto, esito e riesame di foto orfane e ricevute.
+- [ ] Rimozione manuale degli inviti inutilizzati entro 30 giorni dall’invio, dopo verifica dello stato. Distinguere scadenza del token, account pendente e copie email.
+- [ ] Email di assistenza per 90 giorni dalla risoluzione salvo necessità giustificate. Definire gestione separata delle richieste privacy e verificare posta inviata, cestino e copie dei fornitori.
+- [ ] Confermare per l’informativa la rotazione M10 delle ultime quattro copie settimanali verificate, cifrate con age e conservate localmente e su supporto separato. Passphrase separata. Copie straordinarie massimo 30 giorni salvo necessità documentate. Registrare verifiche, eccezioni e rimozione su entrambi i supporti. Nessun automatismo introdotto.
+- [ ] Log secondo le politiche effettive di ciascun fornitore. Rilevare durata, accessi e ambito per Auth, Storage, funzioni, hosting, supporto e posta. Distinguere la cancellazione di un singolo utente da quella del progetto.
 
-- [ ] Stabilire criteri o durate effettive per account attivi e inattivi,
-  registrazioni non confermate, dichiarazioni, foto originali e orfane, log
-  Auth, Storage, Edge, hosting e SMTP, email di supporto e backup. Distinguere
-  backup amministrativi, copie dei file Storage e copie locali.
-- [ ] Provare M09.1 e M09.2/M09.3a in staging separato con due account
-  sintetici. Verificare una foto recuperata dal JSON, credenziali recenti,
-  isolamento, errori parziali, revoca delle sessioni e rimozione fisica dei
-  file. Definire come riconciliare lotti non confermati e riapplicare le
-  eliminazioni dopo un ripristino.
-- [ ] Definire chi riceve e gestisce richieste di accesso, rettifica,
-  cancellazione, limitazione, opposizione e portabilità, ove applicabili.
-  Collaudare la verifica proporzionata dell’identità, la consegna sicura delle
-  copie, la gestione dei dati di terzi, i tempi di risposta applicabili e il
-  percorso per export oltre 64 MiB o richieste che includano dati fuori
-  dall’export self-service.
-- [ ] Confermare autorità di controllo e modalità di reclamo applicabili.
-  Aggiornare IT/EN con i risultati verificati, conservare la versione
-  pubblicata e controllare da smartphone accesso senza login, link email,
-  menu Account e Guida.
+## Questioni aperte prima degli inviti
 
-Riferimenti per la revisione legale. [GDPR, artt. 2, 5, 6, 9, 12–22, 28,
-44–49 e 77](https://eur-lex.europa.eu/eli/reg/2016/679/oj) ·
-[Data Protection Commission irlandese](https://www.dataprotection.ie/).
+1. [ ] **Contratto Supabase.** Verificare condizioni applicabili e risolvere l’incompatibilità potenziale del §3(e) con l’uso personale. Vale anche se si applicasse l’esenzione domestica.
+2. [ ] **Perimetro e liceità.** Documentare valutazione art. 2(2)(c), paesi, basi per finalità, bilanciamenti, rischio art. 9 e screening DPIA. Se mancano una base necessaria o una condizione art. 9 applicabile, non procedere.
+3. [ ] **Fornitori.** Verificare ruolo e contratto di ogni servizio, DPA Supabase e Netlify Free, assenza di DPA dimostrato per Gmail consumer, subfornitori, trasferimenti e garanzie. Bloccare ogni flusso privo di accordo o garanzia obbligatori. Controllare storage, cookie, script, header e log effettivi anche prima del login.
+4. [ ] **Diritti.** Alessandro presidia la casella. Registrare ricezione e scadenza, verificare l’identità in modo proporzionato solo con dubbi ragionevoli, proteggere dati di terzi e concordare consegna sicura anche oltre 64 MiB. Se il GDPR si applica, rispondere senza ritardo ingiustificato entro un mese, motivando entro quel mese l’eventuale proroga di altri due per complessità o numero. In caso di mancato accoglimento motivare e indicare reclamo e ricorso entro un mese. Verificare il canale della DPC irlandese e delle altre autorità competenti.
+5. [ ] **Prove operative.** Verificare export con foto e cancellazione con due account sintetici, errori parziali, sessioni e file residui. Documentare la verifica indipendente delle cancellazioni oppure mantenere il blocco M10. Collaudare scadenza naturale in staging.
+6. [ ] **Pubblicazione coordinata.** M11 parte da main f4b2858. Le istruzioni di registrazione e i paragrafi su attivazione, dichiarazione, email e sessione temporanea vengono aggiornati dalla PR #17. Non pubblicare questa revisione isolata come informativa definitiva. Integrare prima #17, ricontrollare IT/EN insieme, sostituire le ipotesi con basi, garanzie e durate approvate e fornire l’informativa prima della raccolta di email e dichiarazione. Archiviare versione e data della decisione prima del primo invito.
