@@ -1,6 +1,6 @@
 # Cancellazioni successive al backup · proposta da approvare
 
-**Stato** — Solo analisi. Nessuna migrazione, funzione, modifica ai progetti o automatismo introdotto. Fino a una decisione rimane obbligatoria la quarantena se manca una prova aggiornata delle cancellazioni.
+**Proposta rinviata per la Private Beta.** Il titolare ha deciso di non implementare il registro automatico in questa fase. Nessuna migrazione o Edge Function introdotta. Le indicazioni seguenti descrivono un possibile sviluppo futuro. Durante la beta si applica il [blocco privacy M10](m10-backup-recovery.md#blocco-privacy-obbligatorio). Se le cancellazioni successive al backup non sono verificabili, il ripristino è vietato.
 
 ## Problema e scelta consigliata
 
@@ -21,7 +21,7 @@ Propongo un registro privato di esclusione per ambiente e copie indipendenti cif
 3. Esportare dal Mac un registro separato cifrato age dopo ogni evento noto, prima e dopo ciascun backup e almeno giornalmente. Conservare su due supporti il numero massimo verificato, data, digest e collegamento al digest precedente. Autenticare i checkpoint con una chiave amministrativa indipendente. Verificare continuità, ambiente, duplicati e rollback. Un digest locale non dimostra l'assenza di eventi successivi. La seconda copia sullo stesso progetto non costituisce una fonte indipendente.
 4. In caso di ripristino con sorgente disponibile sospendere l'apertura del servizio, acquisire una lettura autorevole finale e riconciliare il progressivo subito prima della riattivazione. Se il progetto è perso, un registro offline anteriore all'incidente non basta. Per garantire zero perdita degli eventi anche con distruzione del progetto servirebbe una conferma sincrona da un sistema indipendente durevole e sempre disponibile. Non è garantibile con il solo progetto Free e un Mac intermittente. Non usare staging come replica di produzione.
 5. Confrontare in quarantena gli HMAC di ciascun UUID ripristinato con **tutte** le richieste conservate, incluse quelle pendenti e contemporanee al dump. Escludere gli account corrispondenti prima degli upload. Riconciliare i lotti in sospeso senza simulare conferme. Verificare assenza da Auth, tabelle correlate, ricevute, Storage e copie di lavoro. Conservare solo un verbale aggregato. Mai riaprire automaticamente.
-6. Eliminare manualmente gli pseudonimi solo dopo verifica documentata della scadenza o distruzione di **ogni** copia capace di reintrodurre quei dati, incluse copie pre-release, offline e laboratori. Non usare quattro settimane come scadenza cieca. Definire una durata anche per le copie straordinarie e rinnovare il checkpoint dopo la potatura. Riesaminare necessità e base giuridica prima della beta.
+6. Eliminare manualmente gli pseudonimi solo dopo verifica documentata della scadenza o distruzione di **ogni** copia capace di reintrodurre quei dati, incluse copie pre-release, offline e laboratori. Non usare quattro settimane come scadenza cieca. Definire una durata anche per le copie straordinarie e rinnovare il checkpoint dopo la potatura. Riesaminare necessità e base giuridica prima di qualsiasi implementazione futura.
 
 ## Decisioni e prove richieste
 

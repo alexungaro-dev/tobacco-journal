@@ -2,7 +2,11 @@
 
 ## Decisione per la beta
 
-Backup logico manuale per 3–4 utenti, senza nuovi servizi. RPO nominale fino a sette giorni se le copie riescono, più lungo se un turno salta. Nessun recupero puntuale tra due copie. RTO da misurare con una prova completa. Non considerare la beta coperta finché non sono riusciti il primo backup di staging, la verifica della seconda copia e il collaudo Storage locale.
+**M10 chiusa per la Private Beta gratuita, limitata a quattro utenti.** Il titolare accetta per questa fase il rischio residuo di non avere collaudato il ripristino integrato dell'intero stack Supabase. Il [verbale dei collaudi](#evidenza-m10) distingue le verifiche di backup dalle prove di ripristino dei singoli componenti. L'accettazione non autorizza alcuna deroga al [blocco privacy](#blocco-privacy-obbligatorio).
+
+Con una copia manuale riuscita ogni settimana si possono perdere fino a sette giorni di modifiche (RPO nominale). Un turno saltato o un archivio inutilizzabile aumentano la perdita possibile. Nessun recupero puntuale tra due copie. Il tempo di ripristino completo (RTO) resta da misurare. Il Mac personale, il supporto separato e la disponibilità delle passphrase restano dipendenze operative.
+
+**Prima di una futura commercializzazione**, rivalutare l'intera infrastruttura di backup e Disaster Recovery con servizi professionali indipendenti dal Mac personale. Riesaminare frequenza e conservazione, gestione delle chiavi, continuità delle cancellazioni, obiettivi RPO/RTO e prove periodiche di ripristino dell'intero stack. La decisione della beta non si estende al servizio commerciale.
 
 | Sorgente | Project ref fisso | Origine da ricostruire |
 |---|---|---|
@@ -13,7 +17,7 @@ Ho consultato il 12 dicembre 2026 [Database Backups](https://supabase.com/docs/g
 
 La CLI 3.6.0 espone `db dump --remote`, `--role-only`, `--data-only`, `--use-copy` e `--schema`. Verificati versione e help, senza collegare progetti. Per evitare URL con password in argv e selezionare precisamente le tabelle Auth usiamo direttamente pg_dump e psql. Non serve supabase link. Nessun comando di ripristino remoto.
 
-## Primo collaudo su Mac, solo dati sintetici
+## Ripetere i collaudi sintetici su Mac
 
 1. Attivare FileVault. Usare un utente normale, un Terminale privato senza registrazione, Git, Node 24 LTS, Homebrew e un checkout pulito. Nessuna variabile di progetto è necessaria. Non eseguire con sudo o tracing.
 2. Installare gli strumenti gratuiti. L'esempio usa PostgreSQL 17 come i test del repository. Per il server ospitato controllare prima la major nel dashboard e usare client aggiornati della stessa major. Non serve avviare un servizio Homebrew.
@@ -68,7 +72,12 @@ node admin/m10/backup.mjs verify "$HOME/Tobacodex-Backups/NOME.v2.age"
 shasum -a 256 "$HOME/Tobacodex-Backups/NOME.v2.age"
 ```
 
-Ripetere ogni settimana e prima di release importanti. Conservare le ultime quattro settimanali, valutare separatamente le copie pre-release e registrare scadenze. Nessuna cancellazione automatica. Copiare il solo file cifrato su supporto separato offline. Verificarlo nuovamente e confrontare SHA-256 con quello registrato separatamente nella scheda privata del backup insieme a data, ambiente, conteggi, revisione e operatore. Il checksum da solo non autentica la provenienza. Riesaminare manualmente tutte le copie alla scadenza, anche quelle offline.
+## Politica operativa della Private Beta
+
+- Eseguire un backup manuale ogni settimana. Conservare le ultime quattro copie settimanali verificate. Se un turno fallisce, conservare le copie valide e ripetere il backup dopo la diagnosi.
+- Prima di ogni rilascio importante creare una copia aggiuntiva e annotare nella scheda privata il rilascio e la data di scadenza. Gestire la scadenza separatamente dalla rotazione settimanale.
+- Per ogni backup trasferire il solo file cifrato su un supporto separato, verificarlo nuovamente offline e confrontare SHA-256 con quello dell'originale. Conservare la passphrase separatamente. La verifica del file sul Mac da sola non attesta la leggibilità del secondo supporto.
+- Registrare nella scheda privata data, ambiente, conteggi, revisione, operatore, checksum e risultato delle verifiche. Il checksum da solo non autentica la provenienza. Riesaminare manualmente tutte le copie alla scadenza, anche quelle offline. Nessuna cancellazione automatica e nessun servizio aggiuntivo a pagamento.
 
 ## Contenuto e limiti del formato 2
 
@@ -98,7 +107,7 @@ Il backup scrive solo il flusso cifrato su disco, oltre al pgpass temporaneo. La
 
 ## Recupero isolato e criteri di accettazione
 
-Usare inizialmente solo i test sintetici sopra. Per una prova integrata separata predisporre un Mac isolato, volume cifrato temporaneo, firewall senza uscita verso progetti reali, nessuna variabile cloud ereditata, nessun link Supabase e nessun SMTP esterno. Il programma non contiene un comando restore. Non puntare mai psql o la CLI ai due progetti esistenti.
+**Procedura di laboratorio, non collaudata integralmente.** Per le prove usare solo dati sintetici. Prima di procedere a un recupero di dati reali verificare la copertura delle cancellazioni fino al momento del recupero. Se manca una fonte attendibile, fermarsi prima di caricare i dati o le foto. Per una prova integrata separata predisporre un Mac isolato, volume cifrato temporaneo, firewall senza uscita verso progetti reali, nessuna variabile cloud ereditata, nessun link Supabase e nessun SMTP esterno. Il programma non contiene un comando restore. Non puntare mai psql o la CLI ai due progetti esistenti.
 
 1. Registrare ora e motivo dell'incidente. Scegliere una copia verificata, confrontare il digest esterno, controllare revisione e versioni. Non accettare SQL di origine ignota. La decifratura su disco è esplicita, fuori dal checkout, su un volume isolato. Impostare percorsi assoluti reali.
 
@@ -136,9 +145,11 @@ Il ruolo replica evita effetti dei trigger durante COPY e sospende anche control
 
 ### Blocco privacy obbligatorio
 
-Il marker privato protegge le scritture e conserva il lotto ancora da confermare. La cancellazione definitiva rimuove anche il marker in cascata. Un vecchio dump non può conoscere le richieste successive. La [proposta separata per il registro delle cancellazioni](m10-deletion-ledger-proposal.md) è in attesa di decisione. Nessun registro automatico è stato introdotto. Non annotare UUID o indirizzi in chiaro come scorciatoia.
+Il marker privato protegge le scritture e conserva il lotto ancora da confermare. La cancellazione definitiva rimuove anche il marker in cascata. Un vecchio dump non può conoscere le richieste successive. La [proposta separata per il registro delle cancellazioni](m10-deletion-ledger-proposal.md) è rinviata per decisione del titolare. La Private Beta non dispone di un registro automatico. Non annotare UUID o indirizzi in chiaro come scorciatoia.
 
-In quarantena confrontare gli UUID con registro, richieste pendenti e ultimo elenco autorevole disponibile. Escludere dai dati riattivabili tutti gli account cancellati, pendenti o dubbi e i relativi file. Riprodurre le cancellazioni nel solo laboratorio con la procedura applicativa revisionata. Per awaiting_storage riconciliare il lotto con le conferme originali prima di proseguire. Non azzerare il marker e non simulare conferme. Verificare assenza in Auth, profili, cataloghi, diario, ricevute, media e Storage. Rieseguire i controlli RLS e aggiornare tutte le copie secondo la politica approvata. Se la cronologia è incompleta o non è possibile verificare un lotto, **vietare la riapertura** finché non esiste prova sufficiente. Il test copre una cancellazione pendente, non un registro esterno.
+**Se non si possono verificare le cancellazioni successive alla copia, il ripristino è vietato.** Conservare l'archivio cifrato in quarantena. La validità dei checksum e l'assenza di marker nel dump non dimostrano che non vi siano state cancellazioni. Se il progetto è perso e le evidenze indipendenti sono incomplete, il blocco rimane in vigore.
+
+Quando è possibile ricostruire l'intero intervallo, confrontare in quarantena gli UUID con le evidenze autorevoli disponibili, includendo le richieste pendenti. Ripetere il controllo immediatamente prima di qualsiasi riattivazione. Escludere dai dati riattivabili tutti gli account cancellati, pendenti o dubbi e i relativi file. Riprodurre le cancellazioni nel solo laboratorio con la procedura applicativa revisionata. Per awaiting_storage riconciliare il lotto con le conferme originali prima di proseguire. Non azzerare il marker e non simulare conferme. Verificare assenza in Auth, profili, cataloghi, diario, ricevute, media e Storage. Rieseguire i controlli RLS e aggiornare tutte le copie secondo la politica approvata. Se la cronologia è incompleta o non è possibile verificare un lotto, **vietare la riapertura** finché non esiste prova sufficiente. Il test copre una cancellazione pendente, non un registro esterno.
 
 ## Configurazione da ricostruire separatamente
 
@@ -151,8 +162,25 @@ In quarantena confrontare gli UUID con registro, richieste pendenti e ultimo ele
 
 ## Evidenza M10
 
-Verificati in Linux con Node 24, PostgreSQL 17.12, age 1.2.1, CLI Supabase 3.6.0 e GoTrue 2.199.0 i test sintetici descritti, compresi prompt di cifratura, verifica ed estrazione. Non eseguiti su Mac, contro un progetto ospitato o con un server Storage reale. Il passaggio integrato Storage, SMTP, Edge Function e la prova operativa di staging restano collaudi manuali. Nessun dato di produzione utilizzato.
+### Collaudi sul Mac confermati dal titolare
 
+| Prova | Esito |
+|---|---|
+| Suite automatica M10 | 5/5 superati |
+| Suite di capacità con archivio da 1,50 GiB | 4/4 superati |
+| Cifratura, decifratura ed estrazione interattive | Superate |
+| Ripristino sintetico PostgreSQL 17.12 | Riuscito |
+| Ripristino GoTrue | Login con password originale, UUID e dichiarazione 18+ conservati |
+| Annullamento del comando di produzione | Riuscito |
+| Connessione diretta allo staging | IPv6 e TLS verificati |
+| Backup reale di staging senza foto | 68 KiB, verifica offline riuscita e checksum coincidente |
+| Backup reale di staging con una foto | 263 KiB, verifica offline riuscita e checksum coincidente |
+
+I conteggi delle suite si riferiscono a esecuzioni distinte con prove in comune. I due archivi attestano la lettura dello staging e l'integrità delle copie verificate. Non è stato eseguito un ripristino integrato di database, Auth, Storage ed Edge Functions con le relative configurazioni. In particolare resta da provare il caricamento delle foto recuperate nello stack completo con accessi e policy ripristinati.
+
+### Verifiche sintetiche su Linux
+
+Strumenti utilizzati nelle prove M10: Node 24, PostgreSQL 17.12, age 1.2.1 e GoTrue 2.199.0. Verificati anche i prompt interattivi e la disponibilità dei comandi della CLI Supabase 3.6.0. Nessun dato di produzione utilizzato.
 
 ### Prova di capacità v2
 
