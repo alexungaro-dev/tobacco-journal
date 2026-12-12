@@ -1,6 +1,6 @@
 # M11 · Valutazione preliminare per la Private Beta
 
-12 dicembre 2026 · Decisione proposta **sospendere gli inviti esterni** finché i punti bloccanti nella [checklist](privacy-release-checklist.md) non sono risolti. La pubblicazione del testo non rende lecito un trattamento né sana un contratto incompatibile. Nessuna certificazione di conformità.
+12 dicembre 2026 · Il titolare ha confermato il perimetro personale della beta, i [tempi di conservazione e la gestione manuale delle richieste](privacy-release-checklist.md). La valutazione giuridica e contrattuale rimane aperta. Queste decisioni non attestano la conformità GDPR né l’applicabilità dell’esenzione domestica. La preparazione tecnica del rilascio non autorizza gli inviti.
 
 ## Perimetro e responsabilità
 
