@@ -13,6 +13,11 @@ Milestone 01: React + TypeScript + Vite, CSS Dark Heritage e italiano/inglese co
 
 Da Account puoi scaricare l’[esportazione dei dati personali](docs/personal-data-export.md), incluse le fotografie cloud. La [procedura di eliminazione definitiva](docs/account-deletion.md) descrive il flusso e il collaudo della Edge Function.
 
+## M09.3c · Accesso su invito
+
+- [Collaudo degli inviti nello staging da macOS](docs/invite-staging.md)
+- [Terminale, associazione delle chiavi e checklist di rilascio e rollback](docs/invite-release.md)
+
 ## Sviluppo e verifiche
 
 Usare Node.js 22.12+ (oppure 24 LTS) e npm, nel checkout esistente:

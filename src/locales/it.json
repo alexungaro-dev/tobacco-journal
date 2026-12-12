@@ -1,4 +1,16 @@
 {
+  "invite": {
+    "title": "Attiva il tuo account Tobacodex",
+    "ready": "Scegli una password per accettare il tuo invito personale.",
+    "submit": "Accetta invito e salva password",
+    "busy": "Attivazione in corso…",
+    "invalid": "Invito non valido, scaduto o già utilizzato. Riapri il link originale. Se hai già attivato l’account, accedi o recupera la password. Altrimenti contatta il gestore.",
+    "blocked": "Sessione attiva. Apri il link originale in una finestra privata senza sessioni aperte.",
+    "failed": "Errore di rete o attivazione incompleta. Controlla la connessione. Se hai già inviato il modulo, prova il recupero password dalla pagina di accesso o contatta il gestore.",
+    "done": "Account attivato. Accedi con la nuova password.",
+    "malformed": "Link incompleto o in formato errato. Riapri il link originale dall’email dopo aver superato l’eventuale protezione del sito. Non ricaricare questa pagina.",
+    "bookmark": "Dopo aver selezionato Accedi, salva la pagina di accesso nei preferiti o aggiungila alla schermata Home dello smartphone. Non salvare il link dell’invito."
+  },
   "language": "Lingua",
   "brandSubtitle": "Il tuo compendio personale del tabacco",
   "authBrandCategories": "PIPE • SIGARI • TABACCHI",
@@ -87,7 +99,7 @@
     "menu": "Menu account",
     "preferences": "Preferenze",
     "close": "Chiudi",
-    "loginIntro": "Accedi alla tua collezione e al tuo diario delle fumate.",
+    "loginIntro": "Accesso riservato su invito a persone maggiorenni (18+).",
     "account": "Account",
     "connected": "Accesso effettuato",
     "localNotice": "Collezione e diario mostrano i dati cloud dell’account corrente. I dati locali sono conservati e si importano solo su richiesta.",
@@ -99,14 +111,12 @@
     "confirmed": "Email confermata. Accesso effettuato.",
     "passwordSaved": "Password aggiornata.",
     "signedIn": "Accesso effettuato.",
-    "checkEmail": "Controlla la posta per il link di conferma. Se l’indirizzo è già registrato, prova ad accedere o a recuperare la password. Apri il link nello stesso browser e sullo stesso sito usati per registrarti.",
     "resetSent": "Se l’indirizzo è registrato, riceverai un’email di recupero. Apri il link nello stesso browser e sullo stesso sito da cui l’hai richiesta.",
     "sessionEnded": "Sei uscito dall’account. Accedi di nuovo per utilizzare il tuo account.",
     "signedAs": "Accesso come {{email}}",
     "logout": "Esci",
     "resetTitle": "Scegli una nuova password",
     "loginTitle": "Bentornato",
-    "signupTitle": "Crea il tuo account",
     "forgotTitle": "Recupera la password",
     "form": "Accesso account",
     "email": "Email",
@@ -117,7 +127,6 @@
     "wait": "Attendi…",
     "savePassword": "Salva nuova password",
     "login": "Accedi",
-    "signup": "Registrati",
     "forgot": "Recupera password",
     "errors": {
       "credentials": "Email o password non corretti.",
@@ -130,8 +139,7 @@
       "session": "Impossibile ripristinare l’accesso. Controlla la connessione e riprova.",
       "profile": "Accesso effettuato, ma non è stato possibile preparare il profilo. Riprova; i dati locali non sono cambiati.",
       "mismatch": "Le password non coincidono."
-    },
-    "resend": "Invia di nuovo la conferma email"
+    }
   },
   "cloud": {
     "backToCatalogue": "Torna al catalogo",
@@ -544,7 +552,6 @@
     "givenOptional": "Nome (facoltativo)",
     "familyOptional": "Cognome (facoltativo)",
     "ageStatement": "Dichiaro di avere almeno 18 anni e di soddisfare i requisiti di età previsti dalla normativa applicabile nel mio Paese.",
-    "ageRequired": "Conferma la dichiarazione di maggiore età per registrarti.",
     "invalidName": "Inserisci al massimo 80 caratteri per campo, senza caratteri di controllo.",
     "loadError": "Impossibile caricare nome e cognome. Riprova.",
     "saveError": "Impossibile salvare il profilo. Le modifiche sono ancora nel modulo.",
@@ -565,11 +572,11 @@
     "privacySections": [
       {
         "title": "Accesso e sicurezza dell’account",
-        "text": "Supabase Auth tratta l’indirizzo email, un identificativo dell’account, una credenziale derivata dalla password, lo stato di conferma dell’indirizzo e i dati tecnici delle sessioni. Queste informazioni servono a registrarti, farti accedere, confermare l’indirizzo, recuperare la password e verificare di nuovo l’accesso prima della cancellazione dell’account. Per quest’ultima verifica la password viene inviata a Supabase Auth."
+        "text": "Supabase Auth tratta l’indirizzo email, un identificativo dell’account, una credenziale derivata dalla password, lo stato di conferma dell’indirizzo e i dati tecnici delle sessioni. Queste informazioni servono a creare il tuo account su invito, farti accedere, confermare l’indirizzo, recuperare la password e verificare di nuovo l’accesso prima della cancellazione dell’account. Per quest’ultima verifica la password viene inviata a Supabase Auth."
       },
       {
         "title": "Profilo e maggiore età",
-        "text": "Il profilo salva la lingua iniziale e le preferenze per gli avvisi di scorta. Nome e cognome sono facoltativi. Se li fornisci alla registrazione, i valori iniziali possono restare nei metadati Auth anche dopo una modifica in Account. La registrazione chiede di dichiarare che hai almeno 18 anni e invia a Supabase Auth la risposta e la versione del testo. La dichiarazione è un metadato modificabile dell’account. Il modulo non richiede data di nascita o documenti e non verifica l’età o l’identità."
+        "text": "Il profilo salva la lingua iniziale e le preferenze per gli avvisi di scorta. Nome e cognome sono facoltativi. I nomi iniziali, inclusi quelli forniti all’attivazione, possono restare nei metadati Auth dopo una modifica in Account. Prima dell’invito il gestore raccoglie la tua autodichiarazione 18+ e invia a Supabase Auth email, risposta e versione del testo. La dichiarazione è un metadato modificabile. La riconferma all’attivazione avviene solo nel browser. Non chiediamo data di nascita o documenti e non verifichiamo età o identità."
       },
       {
         "title": "Cataloghi, Diario e fotografie",
@@ -577,11 +584,11 @@
       },
       {
         "title": "Fornitori e dati tecnici",
-        "text": "Supabase fornisce autenticazione, database, archiviazione privata delle foto e la funzione che gestisce l’eliminazione dell’account. Netlify ospita l’interfaccia. Le email di conferma e recupero sono gestite tramite Supabase Auth. I servizi tecnici possono conservare log operativi relativi alle richieste, agli errori e alla consegna delle email."
+        "text": "Supabase fornisce autenticazione, database, archiviazione privata delle foto e la funzione che gestisce l’eliminazione dell’account. Netlify ospita l’interfaccia. Supabase Auth gestisce inviti, conferme e recupero tramite il servizio email configurato (Gmail nello staging). I servizi tecnici possono conservare log operativi relativi alle richieste, agli errori e alla consegna delle email."
       },
       {
         "title": "Sessione, archivio locale e lingua",
-        "text": "Il browser conserva i token necessari per restare connesso, dati temporanei per la conferma o il recupero dell’account e la lingua selezionata. Esci chiude la sessione corrente. Un eventuale archivio storico delle pipe, con note e foto, rimane nel browser anche dopo l’uscita o l’eliminazione dell’account. L’import nell’account richiede una scelta esplicita. Puoi gestire l’archivio locale e i file scaricati dal dispositivo che li conserva."
+        "text": "Durante l’attivazione il codice di invito e la sessione temporanea restano in memoria nella pagina. Il browser conserva i token necessari per restare connesso, dati temporanei per la conferma o il recupero dell’account e la lingua selezionata. Esci chiude la sessione corrente. Un eventuale archivio storico delle pipe, con note e foto, rimane nel browser anche dopo l’uscita o l’eliminazione dell’account. L’import nell’account richiede una scelta esplicita. Puoi gestire l’archivio locale e i file scaricati dal dispositivo che li conserva."
       },
       {
         "title": "Esportazione dei dati da Account",
@@ -607,7 +614,7 @@
       },
       {
         "title": "Età minima",
-        "text": "Tobacodex è destinato solo a chi ha almeno 18 anni. La dichiarazione resa alla registrazione è un’autodichiarazione, non costituisce una verifica dell’età o dell’identità e non sostituisce eventuali requisiti locali."
+        "text": "Tobacodex è destinato solo a chi ha almeno 18 anni. La dichiarazione resa prima dell’invito è un’autodichiarazione, non costituisce una verifica dell’età o dell’identità e non sostituisce eventuali requisiti locali."
       },
       {
         "title": "Normativa applicabile",
@@ -675,7 +682,7 @@
       "account": {
         "title": "Account",
         "paragraphs": [
-          "Per registrarti servono email, password e dichiarazione di maggiore età. Se ricevi l’email di conferma, apri il collegamento nello stesso browser usato per registrarti. Dalla schermata di login puoi richiedere il recupero della password.",
+          "L’accesso è solo su invito per maggiorenni. Fornisci la dichiarazione 18+ al gestore. Apri il link personale ricevuto via email, inserisci nome e cognome se vuoi, scegli e conferma una password di almeno 12 caratteri, riconferma la dichiarazione e accetta l’invito. Poi accedi. Se interrompi l’attivazione dopo l’invio, prova Recupera password. Apri il link di recupero nello stesso browser in cui lo hai richiesto.",
           "Dopo l’accesso, apri Account dal menu utente per modificare nome e cognome. L’email è in sola lettura. L’avatar usa le iniziali disponibili. Da Preferenze gestisci gli avvisi di scorta e con Esci chiudi la sessione corrente.",
           "Per eliminare definitivamente l’account, apri Eliminazione definitiva dell’account, digita ELIMINA e inserisci la password attuale. Esporta prima ciò che vuoi conservare. Se l’operazione si interrompe, riprova dopo una nuova verifica. I file scaricati e l’archivio presente solo nel browser restano sul dispositivo."
         ]

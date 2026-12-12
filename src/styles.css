@@ -1314,3 +1314,13 @@ footer.legal-links {
   color: #e4a9a1;
   cursor: pointer;
 }
+
+.invite-login {
+  margin-top: 20px;
+  line-height: 1.5;
+}
+.invite-login .btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}

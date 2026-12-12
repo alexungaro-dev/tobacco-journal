@@ -1,5 +1,7 @@
 # Milestone 08 — Profilo, registrazione e privacy
 
+> M09.3c — Per i nuovi utenti il gestore raccoglie la dichiarazione prima dell’invito. I metadati passano dallo strumento locale all’hook. La riconferma nel browser non riscrive i metadati. Vedi [collaudo inviti](invite-staging.md).
+
 ## Profilo e compatibilità
 
 La migrazione `20261203120000_profile_names.sql` aggiunge `given_name` e

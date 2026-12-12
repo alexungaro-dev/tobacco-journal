@@ -10,7 +10,7 @@ La revisione tecnica non determina la conformità al GDPR.
 
 | Trattamento | Evidenza e perimetro |
 | --- | --- |
-| Account, conferma e recupero | Supabase Auth gestisce email, identificativo, credenziale derivata dalla password e sessioni. I callback usano PKCE. L’eventuale SMTP personalizzato, il fornitore e la configurazione di invio non risultano dal codice. |
+| Account, conferma e recupero | Supabase Auth gestisce email, identificativo, credenziale derivata dalla password e sessioni. Conferma e recupero usano PKCE. L’invito M09.3c usa TokenHash e una sessione temporanea in memoria. L’eventuale SMTP personalizzato, il fornitore e la configurazione di invio non risultano dal codice. |
 | Profilo e autodichiarazione | Il profilo conserva lingua e preferenze. I nomi sono facoltativi e i valori iniziali possono restare in Auth. La dichiarazione 18+ con versione è modificabile tra i metadati Auth e non costituisce una verifica dell’età. La presenza della funzione SQL non attesta che l’hook sia attivo sul progetto. |
 | Cataloghi, Diario e fotografie | Dati utente e riferimenti sono in PostgreSQL. Il bucket privato contiene i file originali. I byte possono includere metadati incorporati. Note, provenienza e foto possono contenere dati di terzi. Le ricevute tecniche possono sopravvivere alla singola fumata. |
 | Browser | Sessione persistente, verificatori temporanei per i flussi Auth, lingua, marcatore di recupero per scheda ed eventuale archivio storico Pipe. Quest’ultimo e i JSON già scaricati restano sul dispositivo dopo logout o cancellazione del cloud. |
