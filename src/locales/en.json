@@ -1,4 +1,14 @@
 {
+  "invite": {
+    "title": "Activate your Tobacodex account",
+    "ready": "Choose a password to accept your personal invitation.",
+    "submit": "Accept invitation and save password",
+    "busy": "Activating…",
+    "invalid": "Invalid, expired or already used invitation. Reopen the original link. If already activated, sign in or reset your password. Otherwise contact the administrator.",
+    "blocked": "Active or unverifiable session. Open the original invitation in a private window with no active sessions.",
+    "failed": "Activation could not be confirmed. Try password recovery on the sign-in page or contact the administrator.",
+    "done": "Account activated. Sign in with your new password."
+  },
   "language": "Language",
   "brandSubtitle": "Your Personal Tobacco Compendium",
   "authBrandCategories": "PIPES • CIGARS • TOBACCOS",
@@ -87,7 +97,7 @@
     "menu": "Account menu",
     "preferences": "Preferences",
     "close": "Close",
-    "loginIntro": "Sign in to your collection and smoking journal.",
+    "loginIntro": "Access by invitation only for adults aged 18 or over.",
     "account": "Account",
     "connected": "Signed in",
     "localNotice": "Your collection and journal show cloud data for the current account. Local data is preserved and imported only on request.",
@@ -99,14 +109,12 @@
     "confirmed": "Email confirmed. You are signed in.",
     "passwordSaved": "Password updated.",
     "signedIn": "You are signed in.",
-    "checkEmail": "Check your inbox for the confirmation link. If your address is already registered, try signing in or recovering your password. Open the link in the same browser and on the same site where you registered.",
     "resetSent": "If the address is registered, you will receive a recovery email. Open the link in the same browser and on the same site where you requested it.",
     "sessionEnded": "You are signed out. Sign in again to access your account.",
     "signedAs": "Signed in as {{email}}",
     "logout": "Sign out",
     "resetTitle": "Choose a new password",
     "loginTitle": "Welcome back",
-    "signupTitle": "Create your account",
     "forgotTitle": "Recover your password",
     "form": "Account access",
     "email": "Email",
@@ -117,7 +125,6 @@
     "wait": "Please wait…",
     "savePassword": "Save new password",
     "login": "Sign in",
-    "signup": "Register",
     "forgot": "Recover password",
     "errors": {
       "credentials": "Email or password incorrect.",
@@ -130,8 +137,7 @@
       "session": "Unable to restore access. Check your connection and retry.",
       "profile": "You are signed in, but your profile could not be prepared. Retry; your local data has not changed.",
       "mismatch": "The passwords do not match."
-    },
-    "resend": "Resend confirmation email"
+    }
   },
   "cloud": {
     "backToCatalogue": "Back to catalogue",
@@ -544,7 +550,6 @@
     "givenOptional": "First name (optional)",
     "familyOptional": "Last name (optional)",
     "ageStatement": "I declare that I am at least 18 years old and meet the age requirements applicable in my country.",
-    "ageRequired": "Confirm the age declaration to sign up.",
     "invalidName": "Enter up to 80 characters per field, without control characters.",
     "loadError": "Could not load your name. Try again.",
     "saveError": "Could not save your profile. Your changes are still in the form.",
@@ -565,11 +570,11 @@
     "privacySections": [
       {
         "title": "Sign-in and account security",
-        "text": "Supabase Auth processes your email address, an account ID, a credential derived from your password, your email confirmation status and technical session data. This information is used to register you, sign you in, confirm your email address, restore access and verify your sign-in again before account deletion. For that verification, your password is sent to Supabase Auth."
+        "text": "Supabase Auth processes your email address, an account ID, a credential derived from your password, your email confirmation status and technical session data. This information is used to create your account by invitation, sign you in, confirm your email address, restore access and verify your sign-in again before account deletion. For that verification, your password is sent to Supabase Auth."
       },
       {
         "title": "Profile and age declaration",
-        "text": "Your profile stores your initial language and stock alert preferences. First and last names are optional. If you enter them when registering, the initial values may remain in Auth metadata after an edit in Account. Registration asks you to declare that you are at least 18 and sends Supabase Auth your answer and the version of the declaration text. The declaration is editable account metadata. The form does not ask for your date of birth or documents and does not verify your age or identity."
+        "text": "Your profile stores your initial language and stock alert preferences. First and last names are optional. Older accounts may retain original names in Auth metadata after an edit in Account. Before inviting you, the administrator collects your 18+ declaration and sends your email, answer and text version to Supabase Auth. The declaration is editable metadata. Reconfirmation at activation happens only in your browser. We do not request birth dates or documents or verify age or identity."
       },
       {
         "title": "Catalogues, journal and photographs",
@@ -577,11 +582,11 @@
       },
       {
         "title": "Technical providers and data",
-        "text": "Supabase provides authentication, a database, private photo storage and the function that handles account deletion. Netlify hosts the interface. Confirmation and recovery emails are handled through Supabase Auth. Technical services may retain operational logs about requests, errors and email delivery."
+        "text": "Supabase provides authentication, a database, private photo storage and the function that handles account deletion. Netlify hosts the interface. Supabase Auth handles invitations, confirmations and recovery through the configured email service (Gmail in staging). Technical services may retain operational logs about requests, errors and email delivery."
       },
       {
         "title": "Sessions, local archive and language",
-        "text": "Your browser stores the tokens that keep you signed in, temporary information for email confirmation or account recovery, and your selected language. Sign out ends the current session. Any legacy pipe archive, including notes and photos, remains in your browser after sign-out or account deletion. Importing it into your account requires an explicit action. You can manage the local archive and downloaded files on the device that holds them."
+        "text": "During activation the invitation code and temporary session are held in page memory. Your browser stores the tokens that keep you signed in, temporary information for email confirmation or account recovery, and your selected language. Sign out ends the current session. Any legacy pipe archive, including notes and photos, remains in your browser after sign-out or account deletion. Importing it into your account requires an explicit action. You can manage the local archive and downloaded files on the device that holds them."
       },
       {
         "title": "Exporting your data from Account",
@@ -607,7 +612,7 @@
       },
       {
         "title": "Minimum age",
-        "text": "Tobacodex is only for people aged 18 or over. The statement made at registration is a self-declaration. It does not verify identity or age or replace any applicable local requirements."
+        "text": "Tobacodex is only for people aged 18 or over. The statement made before the invitation is a self-declaration. It does not verify identity or age or replace any applicable local requirements."
       },
       {
         "title": "Applicable law",
@@ -675,7 +680,7 @@
       "account": {
         "title": "Account",
         "paragraphs": [
-          "To register, enter an email and password and complete the age declaration. If you receive a confirmation email, open its link in the same browser you used to register. You can request a password reset from the sign-in screen.",
+          "Access is by invitation only for adults. Give your 18+ declaration to the administrator. Open your personal email link, choose and confirm a password of at least 12 characters, confirm the declaration again and accept the invitation. Then sign in. If activation is interrupted after submission, try password recovery. Open the recovery link in the browser where you requested it.",
           "After signing in, open Account from the user menu to edit your first and last names. Your email is read-only. The avatar uses the initials available. Use Preferences to manage stock alerts and Sign out to end the current session.",
           "To delete your account permanently, open Permanently delete your account, type DELETE and enter your current password. Export anything you want to keep first. If the operation is interrupted, try again after a new verification. Downloaded files and browser-only archives remain on your device."
         ]

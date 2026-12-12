@@ -1,5 +1,7 @@
 # Milestone 02, fase 2 — Supabase Auth
 
+> M09.3c — Il signup pubblico è stato rimosso. Per gli inviti e il template attuale usare [la procedura di staging](invite-staging.md).
+
 Questa pagina documenta la fase Auth precedente. Il comportamento attuale del
 catalogo, che richiede autenticazione e usa pipes cloud, è descritto in
 [cloud-pipes.md](cloud-pipes.md); i dati locali restano sorgenti di import esplicito.

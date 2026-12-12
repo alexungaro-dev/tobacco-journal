@@ -4,9 +4,7 @@ import { configuration, supabase, callbackUrl } from "../auth/client";
 import { authErrorKey } from "../auth/config";
 import { useAuthContext } from "../auth/AuthContext";
 
-import { AGE_STATEMENT_VERSION, normalizeName } from "../auth/profile";
-
-type Mode = "login" | "signup" | "forgot";
+type Mode = "login" | "forgot";
 export function Account({
   signingOut,
   onLogout,
@@ -17,9 +15,6 @@ export function Account({
   const { t } = useTranslation();
   const auth = useAuthContext();
   const [mode, setMode] = useState<Mode>("login");
-  const [givenName, setGivenName] = useState("");
-  const [familyName, setFamilyName] = useState("");
-  const [declaredAge, setDeclaredAge] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -27,7 +22,6 @@ export function Account({
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const passwordField = useRef<HTMLInputElement>(null);
-  const emailField = useRef<HTMLInputElement>(null);
   const reset = auth.recovery;
   const busy = submitting || signingOut;
   const hasForm =
@@ -39,7 +33,6 @@ export function Account({
   }, [reset, hasForm, mode]);
   function switchMode(next: Mode) {
     setMode(next);
-    setDeclaredAge(false);
     setPassword("");
     setConfirmation("");
     setError("");
@@ -64,26 +57,13 @@ export function Account({
     event.preventDefault();
     if (!supabase) return;
     const client = supabase;
-    if ((reset || mode === "signup") && password.length < 12) {
+    if (reset && password.length < 12) {
       setError("auth.errors.password");
       return;
     }
-    if ((reset || mode === "signup") && password !== confirmation) {
+    if (reset && password !== confirmation) {
       setError("auth.errors.mismatch");
       return;
-    }
-    let names = {};
-    if (!reset && mode === "signup") {
-      if (!declaredAge) {
-        setError("profile.ageRequired");
-        return;
-      }
-      try {
-        names = { given_name: normalizeName(givenName), family_name: normalizeName(familyName) };
-      } catch {
-        setError("profile.invalidName");
-        return;
-      }
     }
     await run(async () => {
       if (reset) {
@@ -98,24 +78,6 @@ export function Account({
         });
         if (error) throw error;
         auth.setMessage("auth.signedIn");
-      } else if (mode === "signup") {
-        const { error } = await client.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: callbackUrl(),
-            data: {
-              ...names,
-              age_declaration: { affirmed: true, version: AGE_STATEMENT_VERSION },
-            },
-          },
-        });
-        if (error) throw error;
-        auth.setMessage("auth.checkEmail");
-        setGivenName("");
-        setFamilyName("");
-        setDeclaredAge(false);
-        setMode("login");
       } else {
         const { error } = await client.auth.resetPasswordForEmail(
           email.trim(),
@@ -184,25 +146,10 @@ export function Account({
                 aria-label={t("auth.form")}
               >
                 <fieldset disabled={busy}>
-                  {!reset && mode === "signup" && (
-                    <>
-                      <div className="field">
-                        <label htmlFor="signup-given">{t("profile.givenOptional")}</label>
-                        <input id="signup-given" autoComplete="given-name" value={givenName}
-                          onChange={(event) => setGivenName(event.target.value)} />
-                      </div>
-                      <div className="field">
-                        <label htmlFor="signup-family">{t("profile.familyOptional")}</label>
-                        <input id="signup-family" autoComplete="family-name" value={familyName}
-                          onChange={(event) => setFamilyName(event.target.value)} />
-                      </div>
-                    </>
-                  )}
                   {!reset && (
                     <div className="field">
                       <label htmlFor="auth-email">{t("auth.email")}</label>
                       <input
-                        ref={emailField}
                         id="auth-email"
                         type="email"
                         autoComplete="email"
@@ -223,25 +170,15 @@ export function Account({
                         id="auth-password"
                         type="password"
                         required
-                        minLength={
-                          reset || mode === "signup" ? 12 : undefined
-                        }
-                        autoComplete={
-                          reset || mode === "signup"
-                            ? "new-password"
-                            : "current-password"
-                        }
-                        aria-describedby={
-                          reset || mode === "signup"
-                            ? "auth-password-help"
-                            : undefined
-                        }
+                        minLength={reset ? 12 : undefined}
+                        autoComplete={reset ? "new-password" : "current-password"}
+                        aria-describedby={reset ? "auth-password-help" : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
                     </div>
                   )}
-                  {(reset || mode === "signup") && (
+                  {reset && (
                     <>
                       <p id="auth-password-help" className="accountnote">
                         {t("auth.passwordHelp")}
@@ -262,19 +199,6 @@ export function Account({
                       </div>
                     </>
                   )}
-                  {!reset && mode === "signup" && (
-                    <>
-                      <label className="age-declaration">
-                        <input type="checkbox" required checked={declaredAge}
-                          onChange={(event) => setDeclaredAge(event.target.checked)} />
-                        <span>{t("profile.ageStatement")}</span>
-                      </label>
-                      <p className="legal-links">
-                        <a href="#privacy" target="_blank" rel="noopener">{t("legal.privacy")}</a>
-                        <a href="#disclaimer" target="_blank" rel="noopener">{t("legal.disclaimer")}</a>
-                      </p>
-                    </>
-                  )}
                   <button className="btn" type="submit">
                     {t(
                       busy
@@ -288,38 +212,13 @@ export function Account({
               </form>
               {!reset && (
                 <div className="accountlinks">
-                  {(["login", "signup", "forgot"] as const)
-                    .filter((next) => next !== mode)
-                    .map((next) => (
-                      <button
-                        key={next}
-                        className="link"
-                        disabled={busy}
-                        onClick={() => switchMode(next)}
-                      >
-                        {t(`auth.${next}`)}
-                      </button>
-                    ))}
-                  {mode === "login" && (
-                    <button
-                      className="link"
-                      disabled={busy}
-                      onClick={() => {
-                        if (!emailField.current?.reportValidity()) return;
-                        void run(async () => {
-                          const { error } = await supabase!.auth.resend({
-                            type: "signup",
-                            email: email.trim(),
-                            options: { emailRedirectTo: callbackUrl() },
-                          });
-                          if (error) throw error;
-                          auth.setMessage("auth.checkEmail");
-                        });
-                      }}
-                    >
-                      {t("auth.resend")}
-                    </button>
-                  )}
+                  <button
+                    className="link"
+                    disabled={busy}
+                    onClick={() => switchMode(mode === "login" ? "forgot" : "login")}
+                  >
+                    {t(mode === "login" ? "auth.forgot" : "auth.login")}
+                  </button>
                 </div>
               )}
             </>
