@@ -567,7 +567,7 @@
     "links": "Informazioni legali di {{appName}}",
     "back": "Torna a {{appName}}",
     "contactTitle": "Titolare e contatti",
-    "contactText": "Alessandro Ungaro, persona fisica residente in Irlanda, gestisce Tobacodex e decide come vengono trattati i dati dell’app. Tobacodex è un progetto personale, gratuito e senza pubblicità, destinato inizialmente a un piccolo gruppo di utenti maggiorenni.",
+    "contactText": "Alessandro Ungaro, residente in Irlanda, gestisce Tobacodex e decide finalità e modalità del trattamento. È un progetto personale e ricreativo, gratuito e non commerciale, senza pubblicità né profilazione commerciale. La Private Beta è riservata su invito a un massimo di quattro utenti maggiorenni che il gestore conosce personalmente.",
     "contactLabel": "Per privacy e assistenza, scrivi a",
     "privacySections": [
       {
@@ -580,7 +580,7 @@
       },
       {
         "title": "Cataloghi, Diario e fotografie",
-        "text": "L’app salva le schede di pipe, tabacchi e sigari, le scorte, le fumate e le altre informazioni che aggiungi, come note, valutazioni e foto. Conserva anche identificativi, date di creazione e modifica e riferimenti storici del Diario. Alcune ricevute tecniche possono rimanere dopo l’eliminazione di una fumata per evitare doppi aggiornamenti delle scorte. Le foto cloud sono in uno spazio privato e i metadati collegano il file alla scheda, con percorso, formato e dimensione. Le immagini originali possono contenere metadati incorporati, come la posizione. Evita di inserire dati di altre persone nelle foto o nelle note se non ti servono."
+        "text": "L’app salva le schede di pipe, tabacchi e sigari, le scorte, le fumate e le altre informazioni che aggiungi, come note, valutazioni e foto. Conserva anche identificativi, date di creazione e modifica e riferimenti storici del Diario. Alcune ricevute tecniche possono rimanere dopo l’eliminazione di una fumata per evitare doppi aggiornamenti delle scorte. Le foto cloud sono in uno spazio privato e i metadati collegano il file alla scheda, con percorso, formato e dimensione. Le immagini originali possono contenere metadati incorporati, come la posizione. Non inserire dati sanitari, informazioni sensibili o dati personali di terzi nel Diario, nelle note o nelle immagini. Rimuovi i metadati non necessari prima del caricamento."
       },
       {
         "title": "Fornitori e dati tecnici",
@@ -592,25 +592,41 @@
       },
       {
         "title": "Esportazione dei dati da Account",
-        "text": "Esporta i miei dati prepara un JSON con il profilo e le preferenze, alcuni metadati Auth, i cataloghi, il Diario e i relativi metadati e file fotografici recuperabili. Il limite è 64 MiB. Se il file supera il limite o una lettura o verifica fallisce, l’app non propone un download parziale. Il file non include password, token, log dei fornitori, backup amministrativi o il vecchio archivio presente solo nel browser. Gli export delle singole raccolte restano separati. Il JSON di Account non può essere importato dall’app né ripristinare l’identità Auth. I file scaricati possono contenere dati personali e fotografie."
+        "text": "Esporta i miei dati prepara un JSON con il profilo e le preferenze, alcuni metadati Auth, i cataloghi, il Diario e i relativi metadati e file fotografici recuperabili. Il limite è 64 MiB. Se il file supera il limite o una lettura o verifica fallisce, l’app non propone un download parziale. Il file non include password, token, log dei fornitori, backup amministrativi o il vecchio archivio presente solo nel browser. Gli export delle singole raccolte restano separati. Il JSON di Account non può essere importato dall’app né ripristinare l’identità Auth. I file scaricati possono contenere dati personali e fotografie. Le letture avvengono in momenti diversi. Per file troppo grandi o dati mancanti contatta il gestore per concordare una consegna sicura."
       },
       {
         "title": "Eliminazione definitiva",
         "text": "In Account puoi richiedere l’eliminazione definitiva. Esporta prima i dati che vuoi conservare, poi conferma con la parola richiesta e la password attuale. L’app verifica di nuovo l’accesso. La procedura elimina le fotografie cloud e poi i dati attivi dell’account e le sessioni. Se un passaggio si interrompe, puoi riprendere la richiesta con una nuova verifica. In caso di esito incerto, scrivi al contatto privacy. L’app chiude la sessione locale solo quando riceve conferma del completamento."
       },
       {
-        "title": "Dati attivi e conservazione delle copie",
-        "text": "I dati attivi servono a rendere disponibili l’account e le funzioni che usi. La cancellazione dal servizio attivo non rimuove nello stesso momento eventuali copie da backup, log tecnici o sistemi di posta. Queste copie possono rimanere fino alla scadenza prevista per il relativo servizio o archivio. Per sapere quali dati possono ancora esistere dopo una cancellazione, scrivi al contatto privacy."
+        "title": "Invito e assistenza",
+        "text": "Il gestore raccoglie direttamente da te l’email e l’autodichiarazione 18+ prima di invitarti. Senza questi dati non può creare l’account. Per attivarlo scegli una password. Nomi, contenuti e foto sono facoltativi. Se chiedi assistenza, il gestore usa il tuo indirizzo e il messaggio per risponderti. Non inviare password, token o link personali."
       },
       {
-        "title": "I tuoi diritti e come contattarci",
-        "text": "Scrivi al contatto sopra per chiedere accesso, rettifica o cancellazione dei tuoi dati. Ove applicabile, puoi anche chiedere la limitazione del trattamento, opporti al trattamento o chiedere la portabilità. Potremmo chiederti le informazioni necessarie per verificare la tua identità. Non inviare password o token per email. Puoi presentare un reclamo alla Data Protection Commission irlandese o a un’altra autorità di controllo competente."
+        "title": "Finalità e basi da confermare prima degli inviti",
+        "text": "L’applicabilità del GDPR è in valutazione. Se applicabile, il gestore propone di basare il servizio richiesto, l’accesso e il recupero su un accordo con te, solo per quanto necessario alla sua esecuzione. Per inviti, limite di età, assistenza, sicurezza e copie di recupero valuta l’interesse legittimo a riservare l’accesso agli adulti invitati, risolvere problemi e proteggere i dati, previo bilanciamento con i tuoi diritti. Gli obblighi di legge applicabili comprendono la gestione delle richieste sui tuoi diritti."
+      },
+      {
+        "title": "Servizi, log e trasferimenti",
+        "text": "Il database Supabase Free è nella regione West EU (Irlanda). Netlify Free ospita il sito. Il gestore usa Gmail consumer per l’assistenza e prevede di usarlo per inviti e recupero in produzione. Le email possono contenere indirizzi e link personali. Netlify Web Analytics, Real User Monitoring, Log Drains e Identity sono disattivati, così come la scrittura degli Auth Audit Logs nel database. Possono restare log tecnici con indirizzi IP, tempi, errori e dati di consegna secondo le politiche dei fornitori. Fornitori e subfornitori possono trattare dati anche fuori dallo SEE. Paesi, basi di trasferimento e garanzie vanno confermati prima degli inviti. Puoi chiederne i dettagli e copia al gestore."
+      },
+      {
+        "title": "Conservazione nella Private Beta",
+        "text": "Account, dichiarazione e contenuti attivi fino alla cancellazione. Dopo 12 mesi di inattività il gestore riesamina manualmente l’account. Rimuove manualmente gli inviti inutilizzati entro 30 giorni dall’invio. Conserva le email di assistenza per 90 giorni dalla risoluzione, salvo necessità giustificate. Queste scadenze non attivano cancellazioni automatiche. La rimozione dell’account non elimina simultaneamente backup, log, email o copie sui tuoi dispositivi."
+      },
+      {
+        "title": "Copie di sicurezza e limiti del recupero",
+        "text": "Il gestore conserva le ultime quattro copie settimanali cifrate con age, conservate localmente e su un supporto separato. Le copie straordinarie sono conservate al massimo per 30 giorni salvo necessità documentate. Possono includere identità, credenziali derivate, contenuti e foto. Se non si possono verificare le cancellazioni successive alla copia, il ripristino è vietato. Manca un registro automatico delle cancellazioni. Il ripristino completo non è stato collaudato. Si possono perdere sette giorni di modifiche o più se una copia manca o è inutilizzabile. Non è garantito un tempo di recupero."
+      },
+      {
+        "title": "Diritti e reclami",
+        "text": "Il gestore tratta manualmente le richieste privacy. Scrivigli per accesso, rettifica, cancellazione e, ove applicabili, limitazione e portabilità. Puoi opporti ai trattamenti basati sull’interesse legittimo per motivi legati alla tua situazione. Se applicabile, puoi revocare il consenso senza pregiudicare i trattamenti precedenti. In caso di dubbi ragionevoli il gestore può chiedere dati minimi per verificare l’identità. Se si applica il GDPR, risponde senza ingiustificato ritardo entro un mese dalla richiesta. Per complessità o numero di richieste può prorogare di altri due mesi, spiegandolo entro il primo mese. In caso di rifiuto comunica motivi e rimedi entro un mese. Puoi reclamare alla Data Protection Commission irlandese (dataprotection.ie) o ad altra autorità competente e ricorrere al giudice."
       }
     ],
     "disclaimerSections": [
       {
         "title": "Uso di Tobacodex",
-        "text": "Tobacodex è un progetto personale per catalogare pipe, tabacchi e sigari e annotare le proprie esperienze di fumata. Non vende né distribuisce tabacco e non ne promuove il consumo."
+        "text": "Tobacodex è un progetto personale per catalogare pipe, tabacchi e sigari e annotare le proprie esperienze di fumata. Non vende né distribuisce tabacco e non ne promuove il consumo. La Private Beta è personale, ricreativa, gratuita e non commerciale, solo su invito. Il consumo di tabacco danneggia la salute e può creare dipendenza. Il Diario non fornisce consigli medici."
       },
       {
         "title": "Età minima",
@@ -618,7 +634,7 @@
       },
       {
         "title": "Normativa applicabile",
-        "text": "Chi usa Tobacodex deve rispettare la normativa applicabile nel proprio Paese."
+        "text": "Chi usa Tobacodex deve rispettare la normativa applicabile nel proprio Paese. Non inserire dati sanitari, informazioni sensibili o dati personali di altre persone."
       }
     ]
   },
@@ -691,7 +707,8 @@
         "title": "Privacy",
         "paragraphs": [
           "Le schede cloud e le foto sono associate al tuo account. La sessione resta nel browser per consentirti di rientrare senza ripetere il login. Su un dispositivo condiviso, usa Esci quando hai finito.",
-          "I vecchi dati delle pipe possono rimanere nel browser anche dopo l’uscita. I file JSON scaricati restano nella destinazione scelta e possono contenere foto e note personali. Consulta l’informativa sulla privacy e il disclaimer per i dettagli."
+          "I vecchi dati delle pipe possono rimanere nel browser anche dopo l’uscita. I file JSON scaricati restano nella destinazione scelta e possono contenere foto e note personali. Consulta l’informativa sulla privacy e il disclaimer per i dettagli.",
+          "Per la Private Beta serve un invito personale. Evita dati sanitari, informazioni sensibili e dati di terzi anche nelle foto. Per richieste privacy o se il JSON supera 64 MiB scrivi ad alexungaro.dev@gmail.com senza inviare password o link di accesso."
         ]
       }
     }

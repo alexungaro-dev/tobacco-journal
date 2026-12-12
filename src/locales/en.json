@@ -567,7 +567,7 @@
     "links": "{{appName}} legal information",
     "back": "Back to {{appName}}",
     "contactTitle": "Controller and contact",
-    "contactText": "Alessandro Ungaro, an individual residing in Ireland, operates Tobacodex and decides how the app’s data is processed. Tobacodex is a free personal project with no advertising, initially intended for a small group of adult users.",
+    "contactText": "Alessandro Ungaro, based in Ireland, runs Tobacodex and decides why and how data is used. It is a personal, recreational, free, non-commercial project with no advertising or commercial profiling. The Private Beta is by invitation only for up to four adults personally known to the operator.",
     "contactLabel": "For privacy and support, email",
     "privacySections": [
       {
@@ -580,7 +580,7 @@
       },
       {
         "title": "Catalogues, journal and photographs",
-        "text": "The app stores your pipe, tobacco and cigar entries, stock information, smoking sessions and details you add, such as notes, ratings and photos. It also retains IDs, creation and update dates and historical journal references. Some technical receipts may remain after you delete a smoking session to prevent duplicate stock updates. Cloud photos are stored privately and metadata links the file to its entry, including path, format and size. Original images may contain embedded metadata such as location. Avoid including other people’s data in photos or notes unless you need it."
+        "text": "The app stores your pipe, tobacco and cigar entries, stock information, smoking sessions and details you add, such as notes, ratings and photos. It also retains IDs, creation and update dates and historical journal references. Some technical receipts may remain after you delete a smoking session to prevent duplicate stock updates. Cloud photos are stored privately and metadata links the file to its entry, including path, format and size. Original images may contain embedded metadata such as location. Keep health data, sensitive information and other people’s personal data out of your journal, notes and images. Remove unnecessary metadata before uploading."
       },
       {
         "title": "Technical providers and data",
@@ -592,25 +592,41 @@
       },
       {
         "title": "Exporting your data from Account",
-        "text": "Export my data prepares a JSON file with your profile and preferences, selected Auth metadata, catalogues, journal, and their photo metadata and recoverable files. The limit is 64 MiB. If the file exceeds the limit or a read or verification fails, the app does not offer a partial download. The file excludes passwords, tokens, provider logs, administrative backups and any legacy archive stored only in your browser. The individual collection exports remain separate. The Account JSON cannot be imported into the app or restore your Auth identity. Downloaded files can contain personal data and photos."
+        "text": "Export my data prepares a JSON file with your profile and preferences, selected Auth metadata, catalogues, journal, and their photo metadata and recoverable files. The limit is 64 MiB. If the file exceeds the limit or a read or verification fails, the app does not offer a partial download. The file excludes passwords, tokens, provider logs, administrative backups and any legacy archive stored only in your browser. The individual collection exports remain separate. The Account JSON cannot be imported into the app or restore your Auth identity. Downloaded files can contain personal data and photos. Records are read at different times. For oversized files or missing data, contact the operator to arrange secure delivery."
       },
       {
         "title": "Permanent deletion",
         "text": "You can request permanent deletion in Account. Export anything you want to keep first, then confirm with the requested word and your current password. The app verifies your sign-in again. The procedure removes cloud photos, then active account data and sessions. If a step is interrupted, you can resume the request after a new verification. If the outcome is uncertain, email the privacy contact. The app ends your local session only when it receives confirmation of completion."
       },
       {
-        "title": "Active data and retained copies",
-        "text": "Active data is used to provide your account and the features you use. Deletion from the live service does not simultaneously remove possible copies from backups, technical logs or email systems. These copies may remain until the relevant service or archive retention period expires. To ask what data may still exist after deletion, contact the privacy email above."
+        "title": "Invitations and support",
+        "text": "The operator collects your email and 18+ declaration directly from you before sending an invitation. Both are required to create your account. Choose a password to activate it. Names, entries and photos are optional. If you request support, the operator uses your address and message to respond. Never send passwords, tokens or personal links."
       },
       {
-        "title": "Your rights and how to contact us",
-        "text": "Email the contact above to request access to, correction of or deletion of your data. Where applicable, you can also ask to restrict processing, object to processing or request data portability. We may ask for information needed to verify your identity. Do not send passwords or tokens by email. You can lodge a complaint with Ireland’s Data Protection Commission or another competent supervisory authority."
+        "title": "Purposes and legal bases to confirm before invitations",
+        "text": "Whether the GDPR applies is under review. If it applies, the proposed basis for the requested service, sign-in and recovery is an agreement with you, only where necessary to perform it. For invitations, age restrictions, support, security and backups, the operator is assessing legitimate interests in restricting access to invited adults, resolving problems and protecting data, balanced against your rights. Applicable legal duties include handling requests to exercise your rights."
+      },
+      {
+        "title": "Services, logs and transfers",
+        "text": "The Supabase Free database is in West EU (Ireland). Netlify Free hosts the site. The operator uses consumer Gmail for support and plans to use it for production invitations and recovery. Emails can include addresses and personal links. Netlify Web Analytics, Real User Monitoring, Log Drains and Identity are off, as are database writes for Auth Audit Logs. Technical logs may still include IP addresses, timestamps, errors and delivery details according to provider policies. Providers and subprocessors may process data outside the EEA. Countries, transfer mechanisms and safeguards must be confirmed before invitations. Ask the operator for details and copies of safeguards."
+      },
+      {
+        "title": "Private Beta retention",
+        "text": "Active accounts, declarations and content are kept until deletion, with manual review after 12 months of inactivity. The operator manually removes unused invitations within 30 days of sending. Support emails are kept for 90 days after resolution unless longer retention is justified. These dates do not trigger automatic deletion. Account deletion does not simultaneously erase backups, logs, emails or copies on your devices."
+      },
+      {
+        "title": "Backup and recovery limits",
+        "text": "The operator keeps the last four weekly backups encrypted with age, locally and on separate media. Extra backups are kept for up to 30 days unless a documented need justifies longer retention. They may include identities, derived credentials, content and photos. Restoration is prohibited if deletions since the backup cannot be verified. There is no automatic deletion ledger. Full recovery has not been tested. Up to seven days of changes may be lost, or more if a backup is missed or unusable. There is no guaranteed recovery time."
+      },
+      {
+        "title": "Rights and complaints",
+        "text": "The operator handles privacy requests manually. Email the operator for access, correction, erasure and, where applicable, restriction and portability. You can object to processing based on legitimate interests for reasons relating to your situation. Where applicable, you can withdraw consent without affecting prior lawful processing. If there are reasonable doubts, the operator may request minimal proof of identity. If the GDPR applies, expect a response without undue delay within one month of receipt. Complexity or the number of requests may justify two more months, with reasons given within the first month. A refusal must explain reasons and remedies within one month. You can complain to Ireland’s Data Protection Commission (dataprotection.ie) or another competent authority and seek a judicial remedy."
       }
     ],
     "disclaimerSections": [
       {
         "title": "Use of Tobacodex",
-        "text": "Tobacodex is a personal project for cataloguing pipes, cigars and tobaccos and recording your smoking experiences. It does not sell or distribute tobacco or promote its use."
+        "text": "Tobacodex is a personal project for cataloguing pipes, cigars and tobaccos and recording your smoking experiences. It does not sell or distribute tobacco or promote its use. The invite-only Private Beta is personal, recreational, free and non-commercial. Tobacco use harms health and can cause addiction. The journal does not provide medical advice."
       },
       {
         "title": "Minimum age",
@@ -618,7 +634,7 @@
       },
       {
         "title": "Applicable law",
-        "text": "Anyone using Tobacodex must comply with the laws applicable in their country."
+        "text": "Anyone using Tobacodex must comply with the laws applicable in their country. Do not enter health data, sensitive information or other people’s personal data."
       }
     ]
   },
@@ -691,7 +707,8 @@
         "title": "Privacy",
         "paragraphs": [
           "Cloud entries and photos are tied to your account. Your browser keeps the session so you can return without signing in again. On a shared device, sign out when you finish.",
-          "An old pipe archive can remain in the browser after signing out. Downloaded JSON files remain where you saved them and may include personal notes or photos. Read the privacy policy and tobacco disclaimer for details."
+          "An old pipe archive can remain in the browser after signing out. Downloaded JSON files remain where you saved them and may include personal notes or photos. Read the privacy policy and tobacco disclaimer for details.",
+          "The Private Beta requires a personal invitation. Keep health data, sensitive details and other people’s data out of entries and photos. For privacy requests or if your JSON exceeds 64 MiB, email alexungaro.dev@gmail.com without passwords or sign-in links."
         ]
       }
     }
